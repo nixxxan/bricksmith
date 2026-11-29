@@ -252,6 +252,7 @@
     }
     document.getElementById('lic-input').value = user.licenceKey || '';
     renderMiniPlans();
+    renderDownloads(hasPaidPlan);
     renderHeader();
   }
 
@@ -375,6 +376,52 @@
         billingPortalBtn.textContent = 'Manage billing';
         Auth.toast(err.message || 'Could not open billing portal.', 'error');
       });
+    });
+  }
+
+  function renderDownloads(hasPaidPlan) {
+    var descEl = document.getElementById('download-desc');
+    var actionsEl = document.getElementById('download-actions');
+    var noteEl = document.getElementById('download-note');
+    if (!actionsEl) return;
+    actionsEl.textContent = '';
+    if (noteEl) noteEl.hidden = true;
+
+    if (!hasPaidPlan) {
+      if (descEl) descEl.textContent = 'Subscribe to any Bricksmith plan below to unlock the Windows & Mac app download. An active subscription is required to sign in and use the app.';
+      return;
+    }
+
+    if (descEl) descEl.textContent = 'Loading download links for your subscription…';
+    Auth.getDownloads().then(function (dl) {
+      actionsEl.textContent = '';
+      var hasAny = !!(dl && (dl.windowsUrl || dl.macUrl));
+      if (!hasAny) {
+        if (descEl) descEl.textContent = 'Your subscription is active! Customer installers will appear here as soon as the first public release is published.';
+        return;
+      }
+      if (descEl) {
+        descEl.textContent = 'Bricksmith' + (dl.version ? ' v' + dl.version : '') + ' · Sign in with your Bricksmith account when the app opens — your plan and Bricksmith AI licence sync automatically.';
+      }
+      if (dl.windowsUrl) {
+        var winA = document.createElement('a');
+        winA.href = dl.windowsUrl;
+        winA.className = 'btn primary';
+        winA.textContent = 'Download for Windows (.zip)';
+        winA.rel = 'noopener';
+        actionsEl.appendChild(winA);
+      }
+      if (dl.macUrl) {
+        var macA = document.createElement('a');
+        macA.href = dl.macUrl;
+        macA.className = 'btn';
+        macA.textContent = 'Download for Mac (.zip)';
+        macA.rel = 'noopener';
+        actionsEl.appendChild(macA);
+      }
+      if (noteEl) noteEl.hidden = false;
+    }).catch(function () {
+      if (descEl) descEl.textContent = 'Could not load download links right now. Please refresh in a moment.';
     });
   }
 

@@ -194,6 +194,10 @@
     });
   }
 
+  function getDownloads() {
+    return apiRequest('GET', '/api/downloads');
+  }
+
   // --- UI Helpers ---
 
   var toastTimer = null;
@@ -501,6 +505,7 @@
     deleteProject: deleteProject,
     startCheckout: startCheckout,
     openBillingPortal: openBillingPortal,
+    getDownloads: getDownloads,
     toast: toast,
     createBrickAvatar: createBrickAvatar,
     renderHeaderAuth: renderHeaderAuth,
