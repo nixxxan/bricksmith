@@ -224,6 +224,17 @@
       user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]
         ? Auth.PLAN_META[user.plan].name + ' plan'
         : 'Free account';
+    var resStatus = document.getElementById('plan-reserve-status');
+    if (resStatus) {
+      if (user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]) {
+        var pm = Auth.PLAN_META[user.waitlistPlan];
+        var posStr = user.waitlistPosition ? (' (spot #' + user.waitlistPosition + ' in line)') : '';
+        resStatus.textContent = 'Reserved: ' + pm.name + ' (' + pm.price + ')' + posStr + ' — we\'ll email ' + user.email + ' when checkout opens.';
+        resStatus.hidden = false;
+      } else {
+        resStatus.hidden = true;
+      }
+    }
     document.getElementById('lic-input').value = user.licenceKey || '';
     renderMiniPlans();
     renderHeader();
@@ -680,9 +691,18 @@
       showLoggedOut();
       return;
     }
-    loadingEl.hidden = false;
-    gateEl.hidden = true;
-    dashEl.hidden = true;
+
+    var cached = Auth.getCachedUser();
+    if (cached) {
+      loadingEl.hidden = true;
+      gateEl.hidden = true;
+      dashEl.hidden = false;
+      renderUser(cached);
+    } else {
+      loadingEl.hidden = false;
+      gateEl.hidden = true;
+      dashEl.hidden = true;
+    }
 
     Auth.fetchMe().then(function (data) {
       if (!data || !data.user) {

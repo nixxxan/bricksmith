@@ -12,6 +12,7 @@
   --shadow: 5px 5px 0 var(--edge); --shadow-sm: 3px 3px 0 var(--edge);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
 body.modal-open { overflow: hidden; }
