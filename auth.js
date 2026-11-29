@@ -13,10 +13,10 @@
   ];
 
   var PLAN_META = {
-    starter: { name: 'Starter', price: '$4.99/mo', ai: 'Claude Haiku · $2.00 AI/mo' },
-    creator: { name: 'Creator', price: '$9.99/mo', ai: 'Claude Sonnet + Haiku · $4.50 AI/mo' },
-    pro: { name: 'Pro', price: '$14.99/mo', ai: 'Opus planning + Sonnet build · $7.00 AI/mo' },
-    studio: { name: 'Studio', price: '$29.99/mo', ai: 'Claude Opus everywhere · $15.00 AI/mo' },
+    starter: { name: 'Starter', price: '$4.99/mo', ai: 'Claude Haiku included · up to 2 games' },
+    creator: { name: 'Creator', price: '$9.99/mo', ai: 'Claude Sonnet builds · 2.25x monthly AI' },
+    pro: { name: 'Pro', price: '$14.99/mo', ai: 'Claude Opus planning + Sonnet build · 3.5x monthly AI' },
+    studio: { name: 'Studio', price: '$29.99/mo', ai: 'Claude Opus everywhere · 7.5x monthly AI' },
   };
 
   function getApiBase() {
