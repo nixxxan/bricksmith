@@ -220,13 +220,28 @@
     renderColorSwatches();
 
     // Licence & plan panel
-    document.getElementById('plan-current-name').textContent =
-      user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]
-        ? Auth.PLAN_META[user.plan].name + ' plan'
-        : 'Free account';
+    var hasPaidPlan = Boolean(user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]);
+    var planTag = document.getElementById('plan-section-tag');
+    var planDesc = document.getElementById('plan-section-desc');
+    var billingBtn = document.getElementById('billing-portal-btn');
+    if (planTag) planTag.textContent = cfg.STRIPE_CHECKOUT ? 'Plans & billing' : 'Plans & launch waitlist';
+    if (planDesc) {
+      var curLabel = hasPaidPlan ? (Auth.PLAN_META[user.plan].name + ' plan') : 'Free account';
+      planDesc.textContent = cfg.STRIPE_CHECKOUT
+        ? ('Current plan: ' + curLabel + '. Every paid plan includes Bricksmith AI and bills monthly via Stripe.')
+        : ('Current plan: ' + curLabel + '. Reserving a plan puts you in line for launch — no charge today, and we\'ll email you as soon as checkout opens.');
+    }
+    if (billingBtn) {
+      billingBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasBilling);
+    }
+
     var resStatus = document.getElementById('plan-reserve-status');
     if (resStatus) {
-      if (user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]) {
+      if (hasPaidPlan) {
+        var activePm = Auth.PLAN_META[user.plan];
+        resStatus.textContent = 'Active subscription: ' + activePm.name + ' (' + activePm.price + ') — billed monthly via Stripe.';
+        resStatus.hidden = false;
+      } else if (!cfg.STRIPE_CHECKOUT && user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]) {
         var pm = Auth.PLAN_META[user.waitlistPlan];
         var posStr = user.waitlistPosition ? (' (spot #' + user.waitlistPosition + ' in line)') : '';
         resStatus.textContent = 'Reserved: ' + pm.name + ' (' + pm.price + ')' + posStr + ' — we\'ll email ' + user.email + ' when checkout opens.';
@@ -284,9 +299,10 @@
     for (var i = 0; i < keys.length; i++) {
       (function (key) {
         var pm = Auth.PLAN_META[key];
-        var isReserved = currentUser && currentUser.waitlistPlan === key;
+        var isActive = currentUser && currentUser.plan === key;
+        var isReserved = !cfg.STRIPE_CHECKOUT && currentUser && currentUser.waitlistPlan === key;
         var card = document.createElement('div');
-        card.className = 'mini-plan' + (isReserved ? ' selected' : '');
+        card.className = 'mini-plan' + ((isActive || isReserved) ? ' selected' : '');
 
         var h3 = document.createElement('h3');
         h3.textContent = pm.name;
@@ -347,6 +363,19 @@
         wrap.appendChild(card);
       })(keys[i]);
     }
+  }
+
+  var billingPortalBtn = document.getElementById('billing-portal-btn');
+  if (billingPortalBtn) {
+    billingPortalBtn.addEventListener('click', function () {
+      billingPortalBtn.disabled = true;
+      billingPortalBtn.textContent = 'Opening…';
+      Auth.openBillingPortal().catch(function (err) {
+        billingPortalBtn.disabled = false;
+        billingPortalBtn.textContent = 'Manage billing';
+        Auth.toast(err.message || 'Could not open billing portal.', 'error');
+      });
+    });
   }
 
   // --- Licence Key Vault ---

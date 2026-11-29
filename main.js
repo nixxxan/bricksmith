@@ -42,9 +42,12 @@
       if (user) {
         if (ctaTitle) ctaTitle.textContent = 'Signed in as ' + (user.displayName || '@' + user.username) + '.';
         if (ctaDesc) {
-          var planText = user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]
-            ? 'You have reserved the ' + Auth.PLAN_META[user.waitlistPlan].name + ' plan. '
-            : '';
+          var planText = '';
+          if (user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]) {
+            planText = 'You are subscribed to the ' + Auth.PLAN_META[user.plan].name + ' plan. ';
+          } else if (!cfg.STRIPE_CHECKOUT && user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]) {
+            planText = 'You have reserved the ' + Auth.PLAN_META[user.waitlistPlan].name + ' plan. ';
+          }
           ctaDesc.textContent = planText + 'Jump into your builder dashboard to manage your game ideas, profile, and Bricksmith AI licence.';
         }
         var dashLink = document.createElement('a');

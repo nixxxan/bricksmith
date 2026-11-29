@@ -186,6 +186,14 @@
     });
   }
 
+  function openBillingPortal() {
+    return apiRequest('POST', '/api/billing-portal', {}).then(function (data) {
+      if (!data || !data.url) throw new Error('Could not open billing portal.');
+      window.location.href = data.url;
+      return data;
+    });
+  }
+
   // --- UI Helpers ---
 
   var toastTimer = null;
@@ -492,6 +500,7 @@
     updateProject: updateProject,
     deleteProject: deleteProject,
     startCheckout: startCheckout,
+    openBillingPortal: openBillingPortal,
     toast: toast,
     createBrickAvatar: createBrickAvatar,
     renderHeaderAuth: renderHeaderAuth,

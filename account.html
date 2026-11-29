@@ -249,9 +249,14 @@
     <!-- TAB 3: PLAN & LICENCE -->
     <div class="dash-panel" data-panel="plan" hidden>
       <div class="panel-card">
-        <div class="tag">Plans &amp; launch waitlist</div>
-        <h2>Your Bricksmith plan</h2>
-        <p class="muted panel-desc">You are currently on a <strong id="plan-current-name">Free account</strong>. Reserving a plan puts you in line for launch — no charge today, and we'll email you as soon as checkout opens.</p>
+        <div class="panel-head-row">
+          <div>
+            <div class="tag" id="plan-section-tag">Plans &amp; billing</div>
+            <h2>Your Bricksmith plan</h2>
+          </div>
+          <button type="button" class="btn small" id="billing-portal-btn" hidden>Manage billing</button>
+        </div>
+        <p class="muted panel-desc" id="plan-section-desc">You are currently on a <strong id="plan-current-name">Free account</strong>.</p>
         <div id="plan-reserve-status" class="plan-pill-note" hidden></div>
         <div class="mini-plans" id="mini-plans"></div>
       </div>
