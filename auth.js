@@ -194,6 +194,26 @@
     });
   }
 
+  function cancelSubscription(immediate) {
+    return apiRequest('POST', '/api/billing/cancel', { immediate: !!immediate }).then(function (data) {
+      if (data && data.user) {
+        setCachedUser(data.user);
+        notifyAuthChange(data.user);
+      }
+      return data;
+    });
+  }
+
+  function resumeSubscription() {
+    return apiRequest('POST', '/api/billing/resume', {}).then(function (data) {
+      if (data && data.user) {
+        setCachedUser(data.user);
+        notifyAuthChange(data.user);
+      }
+      return data;
+    });
+  }
+
   function getDownloads() {
     return apiRequest('GET', '/api/downloads');
   }
@@ -505,6 +525,8 @@
     deleteProject: deleteProject,
     startCheckout: startCheckout,
     openBillingPortal: openBillingPortal,
+    cancelSubscription: cancelSubscription,
+    resumeSubscription: resumeSubscription,
     getDownloads: getDownloads,
     toast: toast,
     createBrickAvatar: createBrickAvatar,

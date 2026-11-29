@@ -224,22 +224,29 @@
     var planTag = document.getElementById('plan-section-tag');
     var planDesc = document.getElementById('plan-section-desc');
     var billingBtn = document.getElementById('billing-portal-btn');
+    var cancelBtn = document.getElementById('cancel-sub-btn');
+    var resumeBtn = document.getElementById('resume-sub-btn');
     if (planTag) planTag.textContent = cfg.STRIPE_CHECKOUT ? 'Plans & billing' : 'Plans & launch waitlist';
     if (planDesc) {
       var curLabel = hasPaidPlan ? (Auth.PLAN_META[user.plan].name + ' plan') : 'Free account';
       planDesc.textContent = cfg.STRIPE_CHECKOUT
-        ? ('Current plan: ' + curLabel + '. Every paid plan includes Bricksmith AI and bills monthly via Stripe.')
+        ? ('Current plan: ' + curLabel + '. Every paid plan includes Bricksmith AI and bills monthly via Stripe. Refunds immediately end access.')
         : ('Current plan: ' + curLabel + '. Reserving a plan puts you in line for launch — no charge today, and we\'ll email you as soon as checkout opens.');
     }
-    if (billingBtn) {
-      billingBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasBilling);
-    }
+    if (billingBtn) billingBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasBilling);
+    if (cancelBtn) cancelBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasSubscription && !user.cancelAtPeriodEnd);
+    if (resumeBtn) resumeBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasSubscription && user.cancelAtPeriodEnd);
 
     var resStatus = document.getElementById('plan-reserve-status');
     if (resStatus) {
       if (hasPaidPlan) {
         var activePm = Auth.PLAN_META[user.plan];
-        resStatus.textContent = 'Active subscription: ' + activePm.name + ' (' + activePm.price + ') — billed monthly via Stripe.';
+        var dateNote = user.periodEnd ? formatDate(user.periodEnd) : '';
+        if (user.cancelAtPeriodEnd) {
+          resStatus.textContent = activePm.name + ' (' + activePm.price + ') — scheduled to cancel' + (dateNote ? (' on ' + dateNote) : ' at end of billing period') + '. You keep access until then.';
+        } else {
+          resStatus.textContent = 'Active subscription: ' + activePm.name + ' (' + activePm.price + ')' + (dateNote ? (' · renews ' + dateNote) : ' · billed monthly via Stripe.');
+        }
         resStatus.hidden = false;
       } else if (!cfg.STRIPE_CHECKOUT && user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]) {
         var pm = Auth.PLAN_META[user.waitlistPlan];
@@ -375,6 +382,41 @@
         billingPortalBtn.disabled = false;
         billingPortalBtn.textContent = 'Manage billing';
         Auth.toast(err.message || 'Could not open billing portal.', 'error');
+      });
+    });
+  }
+
+  var cancelSubBtn = document.getElementById('cancel-sub-btn');
+  if (cancelSubBtn) {
+    cancelSubBtn.addEventListener('click', function () {
+      if (!confirm('Cancel your Bricksmith subscription? You will not be billed again and your plan will end at the close of this billing period.')) return;
+      cancelSubBtn.disabled = true;
+      cancelSubBtn.textContent = 'Cancelling…';
+      Auth.cancelSubscription(false).then(function (data) {
+        if (data && data.user) renderUser(data.user);
+        Auth.toast('Subscription cancelled — no further charges.', 'ok');
+      }).catch(function (err) {
+        Auth.toast(err.message || 'Could not cancel subscription.', 'error');
+      }).finally(function () {
+        cancelSubBtn.disabled = false;
+        cancelSubBtn.textContent = 'Cancel subscription';
+      });
+    });
+  }
+
+  var resumeSubBtn = document.getElementById('resume-sub-btn');
+  if (resumeSubBtn) {
+    resumeSubBtn.addEventListener('click', function () {
+      resumeSubBtn.disabled = true;
+      resumeSubBtn.textContent = 'Resuming…';
+      Auth.resumeSubscription().then(function (data) {
+        if (data && data.user) renderUser(data.user);
+        Auth.toast('Subscription resumed!', 'ok');
+      }).catch(function (err) {
+        Auth.toast(err.message || 'Could not resume subscription.', 'error');
+      }).finally(function () {
+        resumeSubBtn.disabled = false;
+        resumeSubBtn.textContent = 'Resume subscription';
       });
     });
   }

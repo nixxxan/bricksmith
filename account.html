@@ -266,7 +266,11 @@
             <div class="tag" id="plan-section-tag">Plans &amp; billing</div>
             <h2>Your Bricksmith plan</h2>
           </div>
-          <button type="button" class="btn small" id="billing-portal-btn" hidden>Manage billing</button>
+          <div class="form-actions" style="margin-top:0">
+            <button type="button" class="btn small" id="billing-portal-btn" hidden>Manage billing</button>
+            <button type="button" class="btn small primary" id="resume-sub-btn" hidden>Resume subscription</button>
+            <button type="button" class="btn small danger" id="cancel-sub-btn" hidden>Cancel subscription</button>
+          </div>
         </div>
         <p class="muted panel-desc" id="plan-section-desc">You are currently on a <strong id="plan-current-name">Free account</strong>.</p>
         <div id="plan-reserve-status" class="plan-pill-note" hidden></div>
@@ -357,8 +361,8 @@
   <p class="fine">© <span data-year></span> Bricksmith · <a href="index.html">Home</a></p>
 </footer>
 
-<script src="config.js?v=4"></script>
-<script src="auth.js?v=4"></script>
-<script src="account.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="auth.js?v=5"></script>
+<script src="account.js?v=5"></script>
 </body>
 </html>
