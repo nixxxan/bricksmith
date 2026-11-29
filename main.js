@@ -20,7 +20,11 @@
     }
 
     if (heroAccountBtn) {
-      if (user) {
+      if (user && user.plan && user.plan !== 'free') {
+        heroAccountBtn.textContent = 'Download Bricksmith';
+        heroAccountBtn.href = '#download';
+        heroAccountBtn.onclick = null;
+      } else if (user) {
         heroAccountBtn.textContent = 'Open my account';
         heroAccountBtn.href = 'account.html';
         heroAccountBtn.onclick = null;
@@ -39,40 +43,69 @@
 
     if (ctaActions) {
       ctaActions.textContent = '';
-      if (user) {
-        if (ctaTitle) ctaTitle.textContent = 'Signed in as ' + (user.displayName || '@' + user.username) + '.';
-        if (ctaDesc) {
-          var planText = '';
-          if (user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]) {
-            planText = 'You are subscribed to the ' + Auth.PLAN_META[user.plan].name + ' plan. ';
-          } else if (!cfg.STRIPE_CHECKOUT && user.waitlistPlan && Auth.PLAN_META[user.waitlistPlan]) {
-            planText = 'You have reserved the ' + Auth.PLAN_META[user.waitlistPlan].name + ' plan. ';
+      var hasPaid = Boolean(user && user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]);
+      if (hasPaid) {
+        if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith (' + Auth.PLAN_META[user.plan].name + ' Plan)';
+        if (ctaDesc) ctaDesc.textContent = 'Your subscription is active! Download for Windows or Mac, sign in with your Bricksmith account, and start building.';
+        var loadingBtn = document.createElement('a');
+        loadingBtn.href = 'account.html';
+        loadingBtn.className = 'btn primary big';
+        loadingBtn.textContent = 'Loading downloads…';
+        ctaActions.appendChild(loadingBtn);
+        Auth.getDownloads().then(function (dl) {
+          ctaActions.textContent = '';
+          if (dl && dl.windowsUrl) {
+            var winA = document.createElement('a');
+            winA.href = dl.windowsUrl;
+            winA.rel = 'noopener';
+            winA.className = 'btn primary big';
+            winA.textContent = 'Download for Windows (.zip)';
+            ctaActions.appendChild(winA);
           }
-          ctaDesc.textContent = planText + 'Jump into your builder dashboard to manage your game ideas, profile, and Bricksmith AI licence.';
-        }
+          if (dl && dl.macUrl) {
+            var macA = document.createElement('a');
+            macA.href = dl.macUrl;
+            macA.rel = 'noopener';
+            macA.className = 'btn big';
+            macA.textContent = 'Download for Mac (.zip)';
+            ctaActions.appendChild(macA);
+          }
+          var dashA = document.createElement('a');
+          dashA.href = 'account.html';
+          dashA.className = 'btn big';
+          dashA.textContent = 'My account';
+          ctaActions.appendChild(dashA);
+        }).catch(function () {
+          loadingBtn.textContent = 'Open my account to download';
+        });
+      } else if (user) {
+        if (ctaTitle) ctaTitle.textContent = 'Subscribe to download Bricksmith';
+        if (ctaDesc) ctaDesc.textContent = 'Signed in as ' + (user.displayName || '@' + user.username) + '. Pick any plan above to unlock the Windows & Mac app download — an active subscription is required to use Bricksmith.';
+        var planLink = document.createElement('a');
+        planLink.href = '#pricing';
+        planLink.className = 'btn primary big';
+        planLink.textContent = 'Choose a plan';
         var dashLink = document.createElement('a');
         dashLink.href = 'account.html';
-        dashLink.className = 'btn primary big';
+        dashLink.className = 'btn big';
         dashLink.textContent = 'Open builder dashboard';
+        ctaActions.appendChild(planLink);
         ctaActions.appendChild(dashLink);
       } else {
-        if (ctaTitle) ctaTitle.textContent = 'Make your Bricksmith account today.';
-        if (ctaDesc) ctaDesc.textContent = 'Keep your Roblox game ideas in one place, link your Roblox username, reserve a plan before checkout opens, and manage your Bricksmith AI licence key from any device.';
-        var sBtn = document.createElement('button');
-        sBtn.type = 'button';
-        sBtn.className = 'btn primary big';
-        sBtn.textContent = 'Create free account';
-        sBtn.addEventListener('click', function () {
-          Auth.openAuthModal('signup', { onSuccess: refreshUI });
-        });
+        if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith for Windows & Mac';
+        if (ctaDesc) ctaDesc.textContent = 'Pick a plan above to unlock the Bricksmith desktop app. Already subscribed? Log in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.';
+        var pBtn = document.createElement('a');
+        pBtn.href = '#pricing';
+        pBtn.className = 'btn primary big';
+        pBtn.textContent = 'See plans';
         var lBtn = document.createElement('button');
         lBtn.type = 'button';
         lBtn.className = 'btn big';
-        lBtn.textContent = 'Log in';
+        lBtn.textContent = 'Log in to download';
         lBtn.addEventListener('click', function () {
           Auth.openAuthModal('login', { onSuccess: refreshUI });
         });
-        ctaActions.appendChild(sBtn);
+        ctaActions.appendChild(pBtn);
         ctaActions.appendChild(lBtn);
       }
     }

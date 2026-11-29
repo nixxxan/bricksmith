@@ -288,3 +288,5 @@ a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visibl
   .dash-identity { flex-direction: column; gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .bs-toast { transition: none; } }
+
+.download-banner { margin-top: 22px; border-top: 6px solid var(--ok); }

@@ -388,7 +388,13 @@
     if (noteEl) noteEl.hidden = true;
 
     if (!hasPaidPlan) {
-      if (descEl) descEl.textContent = 'Subscribe to any Bricksmith plan below to unlock the Windows & Mac app download. An active subscription is required to sign in and use the app.';
+      if (descEl) descEl.textContent = 'Subscribe to any Bricksmith plan to unlock the Windows & Mac app download. An active subscription is required to sign in and use the app.';
+      var subBtn = document.createElement('button');
+      subBtn.type = 'button';
+      subBtn.className = 'btn primary small';
+      subBtn.textContent = 'Choose a plan';
+      subBtn.addEventListener('click', function () { setDashTab('plan'); });
+      actionsEl.appendChild(subBtn);
       return;
     }
 
@@ -810,8 +816,23 @@
       var params = new URLSearchParams(window.location.search);
       if (params.get('checkout') === 'success') {
         setDashTab('plan');
-        Auth.toast('Checkout complete! Your Bricksmith plan is updating.', 'ok');
+        Auth.toast('Payment received! Activating your Bricksmith plan…', 'ok');
         try { window.history.replaceState({}, '', 'account.html'); } catch (e) {}
+        if (!data.user.plan || data.user.plan === 'free') {
+          var tries = 0;
+          var poll = setInterval(function () {
+            tries++;
+            Auth.fetchMe().then(function (fresh) {
+              if (fresh && fresh.user && fresh.user.plan && fresh.user.plan !== 'free') {
+                clearInterval(poll);
+                renderUser(fresh.user, fresh);
+                Auth.toast('Subscription active! You can download Bricksmith above.', 'ok');
+              } else if (tries >= 5) {
+                clearInterval(poll);
+              }
+            });
+          }, 1500);
+        }
       }
     });
   }
