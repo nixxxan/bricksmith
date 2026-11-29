@@ -236,13 +236,19 @@
     if (billingBtn) billingBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasBilling);
     if (cancelBtn) cancelBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasSubscription && !user.cancelAtPeriodEnd);
     if (resumeBtn) resumeBtn.hidden = !(cfg.STRIPE_CHECKOUT && user.hasSubscription && user.cancelAtPeriodEnd);
+    var topManageBtn = document.getElementById('top-manage-sub-btn');
+    if (topManageBtn) {
+      topManageBtn.textContent = hasPaidPlan ? 'Manage / Cancel subscription' : 'Choose a plan';
+    }
 
     var resStatus = document.getElementById('plan-reserve-status');
     if (resStatus) {
       if (hasPaidPlan) {
         var activePm = Auth.PLAN_META[user.plan];
         var dateNote = user.periodEnd ? formatDate(user.periodEnd) : '';
-        if (user.cancelAtPeriodEnd) {
+        if (!user.hasSubscription && cfg.STRIPE_CHECKOUT) {
+          resStatus.textContent = activePm.name + ' (' + activePm.price + ') — active from earlier test/manual grant (no live Stripe billing attached yet; pick a plan below to subscribe via Live Stripe).';
+        } else if (user.cancelAtPeriodEnd) {
           resStatus.textContent = activePm.name + ' (' + activePm.price + ') — scheduled to cancel' + (dateNote ? (' on ' + dateNote) : ' at end of billing period') + '. You keep access until then.';
         } else {
           resStatus.textContent = 'Active subscription: ' + activePm.name + ' (' + activePm.price + ')' + (dateNote ? (' · renews ' + dateNote) : ' · billed monthly via Stripe.');
@@ -371,6 +377,15 @@
         wrap.appendChild(card);
       })(keys[i]);
     }
+  }
+
+  var topManageSubBtn = document.getElementById('top-manage-sub-btn');
+  if (topManageSubBtn) {
+    topManageSubBtn.addEventListener('click', function () {
+      setDashTab('plan');
+      var el = document.querySelector('[data-panel="plan"]');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   var billingPortalBtn = document.getElementById('billing-portal-btn');
