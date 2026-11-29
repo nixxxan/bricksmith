@@ -5,7 +5,7 @@
 // Or paste static Payment Links into BUY below instead.
 window.BRICKSMITH = {
   API: 'https://bricksmith-accounts.riftbound-town-server.workers.dev',
-  STRIPE_CHECKOUT: false,
+  STRIPE_CHECKOUT: true,
   BUY: {
     starter: '', // $4.99 / month
     creator: '', // $9.99 / month
