@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account · Bricksmith</title>
+<meta name="description" content="Manage your Bricksmith builder account, saved Roblox game ideas, plan reservation, and Bricksmith AI licence key.">
+<meta name="theme-color" content="#1e1b18">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
+  <nav>
+    <a href="index.html#features">Features</a>
+    <a href="index.html#how">How it works</a>
+    <a href="index.html#pricing">Pricing</a>
+    <a href="index.html#faq">FAQ</a>
+  </nav>
+  <div class="header-auth" id="header-auth"></div>
+</header>
+
+<main class="account-main">
+  <!-- Loading state -->
+  <section id="auth-loading" class="acc-loading">
+    <span class="brick" aria-hidden="true"></span>
+    <p class="muted">Checking your Bricksmith session…</p>
+  </section>
+
+  <!-- Logged-out full-page Sign Up / Log In -->
+  <section id="auth-gate" class="auth-gate" hidden>
+    <div class="auth-gate-card">
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-gate-tab="signup" role="tab" aria-selected="true">Create account</button>
+        <button type="button" class="tab-btn" data-gate-tab="login" role="tab" aria-selected="false">Log in</button>
+      </div>
+
+      <h1 id="gate-title" class="gate-title">Create your Bricksmith account</h1>
+      <p id="gate-sub" class="muted gate-sub">Free to join. Save Roblox game ideas, customize your builder profile, and reserve a plan for launch.</p>
+
+      <div id="gate-error" class="form-alert error" role="alert" hidden></div>
+
+      <form id="gate-form" class="auth-form" novalidate>
+        <div class="field gate-signup-only">
+          <label for="g-username">Username</label>
+          <input id="g-username" type="text" autocomplete="username" placeholder="BrickBuilder" maxlength="24" required>
+          <span class="hint">3-24 characters: letters, numbers, or underscores.</span>
+        </div>
+        <div class="field gate-signup-only">
+          <label for="g-email">Email</label>
+          <input id="g-email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+        </div>
+        <div class="field gate-login-only" hidden>
+          <label for="g-identifier">Email or username</label>
+          <input id="g-identifier" type="text" autocomplete="username" placeholder="you@example.com or BrickBuilder" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="g-password">Password</label>
+          <div class="pw-wrap">
+            <input id="g-password" type="password" autocomplete="new-password" placeholder="At least 8 characters" maxlength="128" required>
+            <button type="button" class="pw-toggle" id="g-pw-toggle">Show</button>
+          </div>
+        </div>
+        <div class="field gate-signup-only">
+          <label for="g-roblox">Roblox username <span class="muted">(optional)</span></label>
+          <input id="g-roblox" type="text" placeholder="YourRobloxName" maxlength="20">
+        </div>
+        <button type="submit" id="gate-submit" class="btn primary wide">Create free account</button>
+      </form>
+    </div>
+
+    <aside class="auth-gate-perks">
+      <div class="tag">Included free</div>
+      <h2>Your Roblox workshop hub</h2>
+      <ul class="checks">
+        <li class="ai"><b>Cloud-synced game ideas:</b> jot down pitches, genres, build statuses, and Roblox links from any device.</li>
+        <li><b>Builder profile:</b> pick your Brick color, link your Roblox handle, and save your preferred AI workflow.</li>
+        <li><b>Plan reservation:</b> pick the Bricksmith AI plan you want when checkout opens.</li>
+        <li><b>Licence &amp; security:</b> keep your Bricksmith AI licence key handy and manage active sessions.</li>
+      </ul>
+      <div class="row">
+        <a class="btn small" href="index.html">← Back to Bricksmith</a>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Logged-in Builder Dashboard -->
+  <section id="dashboard" class="dashboard" hidden>
+    <div class="dash-hero">
+      <div class="dash-identity">
+        <div class="big-brick" id="dash-avatar" aria-hidden="true"></div>
+        <div>
+          <div class="dash-name-row">
+            <h1 id="dash-display-name" class="dash-name"></h1>
+            <span id="dash-plan-badge" class="status-pill accent">Free</span>
+          </div>
+          <div class="dash-meta">
+            <span id="dash-handle" class="mono"></span>
+            <span id="dash-roblox-wrap" hidden> · <a id="dash-roblox-link" target="_blank" rel="noopener"></a></span>
+            <span> · Member since <span id="dash-since"></span></span>
+          </div>
+          <p id="dash-bio" class="dash-bio muted" hidden></p>
+        </div>
+      </div>
+      <div class="dash-stats">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-projects">0</span>
+          <span class="stat-label">Game ideas</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-sessions">1</span>
+          <span class="stat-label">Sessions</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-tabs" role="tablist">
+      <button type="button" class="dash-tab active" data-dash-tab="profile" role="tab" aria-selected="true">Profile</button>
+      <button type="button" class="dash-tab" data-dash-tab="projects" role="tab" aria-selected="false">Game Ideas</button>
+      <button type="button" class="dash-tab" data-dash-tab="plan" role="tab" aria-selected="false">Plan &amp; Licence</button>
+      <button type="button" class="dash-tab" data-dash-tab="security" role="tab" aria-selected="false">Security</button>
+    </div>
+
+    <!-- TAB 1: PROFILE -->
+    <div class="dash-panel" data-panel="profile">
+      <div class="panel-card">
+        <div class="tag">Builder profile</div>
+        <h2>Customize your account</h2>
+        <div id="profile-alert" class="form-alert" hidden></div>
+        <form id="profile-form" class="acc-form" novalidate>
+          <div class="field">
+            <label>Brick color</label>
+            <div class="swatch-row" id="color-swatches" role="radiogroup" aria-label="Brick avatar color"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="p-display">Display name</label>
+              <input id="p-display" type="text" maxlength="40" required>
+            </div>
+            <div class="field">
+              <label for="p-username">Username</label>
+              <input id="p-username" type="text" maxlength="24" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="p-roblox">Roblox username</label>
+              <input id="p-roblox" type="text" placeholder="YourRobloxName" maxlength="20">
+            </div>
+            <div class="field">
+              <label for="p-ai">Preferred AI setup</label>
+              <select id="p-ai">
+                <option value="bricksmith">Bricksmith AI (included with a plan)</option>
+                <option value="claude">My own Claude subscription</option>
+                <option value="chatgpt">My own ChatGPT subscription</option>
+                <option value="gemini">My own Google One / Gemini</option>
+                <option value="api">API keys (Anthropic / OpenAI / OpenRouter)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="p-bio">Short bio <span class="muted">(optional, max 240 chars)</span></label>
+            <textarea id="p-bio" rows="3" maxlength="240" placeholder="What kind of Roblox games are you building?"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Email address</label>
+            <input id="p-email" type="email" disabled>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="profile-save-btn" class="btn primary">Save profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: GAME IDEAS / PROJECTS -->
+    <div class="dash-panel" data-panel="projects" hidden>
+      <div class="panel-card">
+        <div class="panel-head-row">
+          <div>
+            <div class="tag">Workshop queue</div>
+            <h2>My Roblox game ideas</h2>
+          </div>
+          <button type="button" class="btn primary small" id="toggle-new-project">+ New game idea</button>
+        </div>
+
+        <form id="project-form" class="acc-form sub-panel" hidden novalidate>
+          <h3 id="project-form-heading">Add a game idea</h3>
+          <div id="project-alert" class="form-alert error" hidden></div>
+          <input type="hidden" id="prj-id" value="">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prj-title">Game title</label>
+              <input id="prj-title" type="text" placeholder="e.g. Skyforge Tycoon" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="prj-genre">Genre</label>
+              <input id="prj-genre" type="text" placeholder="e.g. Tycoon, Obby, Simulator, RPG" maxlength="40">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prj-status">Status</label>
+              <select id="prj-status">
+                <option value="idea">Idea</option>
+                <option value="planning">Planning</option>
+                <option value="building">Building</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prj-url">Roblox game link <span class="muted">(optional)</span></label>
+              <input id="prj-url" type="url" placeholder="https://www.roblox.com/games/..." maxlength="200">
+            </div>
+          </div>
+          <div class="field">
+            <label for="prj-pitch">Pitch / notes</label>
+            <textarea id="prj-pitch" rows="3" maxlength="600" placeholder="Core loop, mechanics, monetization, or things you want your Bricksmith crew to build…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="project-save-btn" class="btn primary small">Save game idea</button>
+            <button type="button" id="project-cancel-btn" class="btn small">Cancel</button>
+          </div>
+        </form>
+
+        <div class="filter-row" id="project-filters">
+          <button type="button" class="filter-chip active" data-filter="all">All</button>
+          <button type="button" class="filter-chip" data-filter="idea">Idea</button>
+          <button type="button" class="filter-chip" data-filter="planning">Planning</button>
+          <button type="button" class="filter-chip" data-filter="building">Building</button>
+          <button type="button" class="filter-chip" data-filter="published">Published</button>
+        </div>
+
+        <div id="projects-list" class="projects-grid"></div>
+        <div id="projects-empty" class="empty-box" hidden>
+          <p>No game ideas saved here yet.</p>
+          <button type="button" class="btn primary small" id="empty-new-project">Add your first game idea</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PLAN & LICENCE -->
+    <div class="dash-panel" data-panel="plan" hidden>
+      <div class="panel-card">
+        <div class="tag">Plans &amp; launch reservation</div>
+        <h2>Your Bricksmith plan</h2>
+        <p class="muted panel-desc">You are currently on a <strong id="plan-current-name">Free account</strong>. Pick a paid plan below to reserve your spot when Bricksmith checkout opens (or upgrade directly once links are live).</p>
+        <div class="mini-plans" id="mini-plans"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="tag">Bricksmith AI</div>
+        <h2>Licence key vault</h2>
+        <p class="muted panel-desc">Have a Bricksmith AI licence key (<code>bsm_…</code>)? Save it to your account so you can copy it into <strong>Bricksmith → Settings &amp; AI accounts → Bricksmith AI</strong> on any computer.</p>
+        <div id="licence-alert" class="form-alert" hidden></div>
+        <form id="licence-form" class="acc-form" novalidate>
+          <div class="field">
+            <label for="lic-input">Bricksmith AI licence key</label>
+            <div class="pw-wrap">
+              <input id="lic-input" type="password" placeholder="bsm_..." maxlength="120" autocomplete="off">
+              <button type="button" class="pw-toggle" id="lic-toggle">Show</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="lic-save-btn" class="btn primary small">Save key</button>
+            <button type="button" id="lic-copy-btn" class="btn small">Copy key</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 4: SECURITY -->
+    <div class="dash-panel" data-panel="security" hidden>
+      <div class="panel-card">
+        <div class="tag">Password</div>
+        <h2>Change password</h2>
+        <div id="pw-alert" class="form-alert" hidden></div>
+        <form id="pw-form" class="acc-form" novalidate>
+          <div class="field">
+            <label for="pw-current">Current password</label>
+            <input id="pw-current" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="pw-new">New password</label>
+              <input id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters" maxlength="128" required>
+            </div>
+            <div class="field">
+              <label for="pw-confirm">Confirm new password</label>
+              <input id="pw-confirm" type="password" autocomplete="new-password" maxlength="128" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="pw-save-btn" class="btn primary small">Update password</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head-row">
+          <div>
+            <div class="tag">Devices</div>
+            <h2>Active sessions</h2>
+          </div>
+          <button type="button" class="btn small" id="logout-others-btn">Sign out other devices</button>
+        </div>
+        <div id="sessions-list" class="sessions-list"></div>
+      </div>
+
+      <div class="panel-card danger-card">
+        <div class="tag danger-tag">Danger zone</div>
+        <h2>Delete account</h2>
+        <p class="muted panel-desc">Permanently delete your Bricksmith account, saved game ideas, and all active sessions. This cannot be undone.</p>
+        <div id="delete-alert" class="form-alert error" hidden></div>
+        <form id="delete-form" class="acc-form" novalidate>
+          <div class="field">
+            <label for="del-password">Enter your password to confirm</label>
+            <input id="del-password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="del-btn" class="btn danger small">Delete my account forever</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
+  <p class="fine">Bricksmith is not affiliated with or endorsed by Roblox Corporation. Roblox and Roblox Studio are trademarks of Roblox Corporation.</p>
+  <p class="fine">© <span data-year></span> Bricksmith · <a href="index.html">Home</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="account.js"></script>
+</body>
+</html>
