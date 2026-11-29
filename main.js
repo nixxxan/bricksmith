@@ -90,6 +90,30 @@
           return;
         }
 
+        if (cfg.STRIPE_CHECKOUT) {
+          b.href = '#pricing';
+          b.textContent = (user && user.plan === planId) ? 'Current plan ✓' : ('Choose ' + planName);
+          b.onclick = function (e) {
+            e.preventDefault();
+            if (!Auth) return;
+            var current = Auth.getToken() ? Auth.getCachedUser() : null;
+            var go = function () {
+              var prevText = b.textContent;
+              b.textContent = 'Opening checkout…';
+              Auth.startCheckout(planId).catch(function (err) {
+                b.textContent = prevText;
+                Auth.toast(err.message || 'Could not start checkout.', 'error');
+              });
+            };
+            if (!current) {
+              Auth.openAuthModal('signup', { onSuccess: go });
+            } else {
+              go();
+            }
+          };
+          return;
+        }
+
         b.href = '#pricing';
         var isReserved = user && user.waitlistPlan === planId;
         if (isReserved) {

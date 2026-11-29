@@ -178,6 +178,14 @@
     return apiRequest('DELETE', '/api/projects/' + encodeURIComponent(id));
   }
 
+  function startCheckout(plan) {
+    return apiRequest('POST', '/api/create-checkout-session', { plan: plan }).then(function (data) {
+      if (!data || !data.url) throw new Error('Could not start Stripe checkout.');
+      window.location.href = data.url;
+      return data;
+    });
+  }
+
   // --- UI Helpers ---
 
   var toastTimer = null;
@@ -483,6 +491,7 @@
     createProject: createProject,
     updateProject: updateProject,
     deleteProject: deleteProject,
+    startCheckout: startCheckout,
     toast: toast,
     createBrickAvatar: createBrickAvatar,
     renderHeaderAuth: renderHeaderAuth,

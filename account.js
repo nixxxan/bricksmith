@@ -305,6 +305,22 @@
           action.rel = 'noopener';
           action.className = 'btn primary small wide';
           action.textContent = 'Choose ' + pm.name;
+        } else if (cfg.STRIPE_CHECKOUT) {
+          var isActive = currentUser && currentUser.plan === key;
+          action = document.createElement('button');
+          action.type = 'button';
+          action.className = 'btn small wide' + (isActive ? ' reserved' : ' primary');
+          action.textContent = isActive ? 'Current plan ✓' : 'Choose ' + pm.name;
+          action.disabled = isActive;
+          action.addEventListener('click', function () {
+            action.disabled = true;
+            action.textContent = 'Opening checkout…';
+            Auth.startCheckout(key).catch(function (err) {
+              action.disabled = false;
+              action.textContent = 'Choose ' + pm.name;
+              Auth.toast(err.message || 'Could not start checkout.', 'error');
+            });
+          });
         } else {
           action = document.createElement('button');
           action.type = 'button';
@@ -714,6 +730,13 @@
       dashEl.hidden = false;
       renderUser(data.user, data);
       loadProjects();
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('checkout') === 'success') {
+        setDashTab('plan');
+        Auth.toast('Checkout complete! Your Bricksmith plan is updating.', 'ok');
+        try { window.history.replaceState({}, '', 'account.html'); } catch (e) {}
+      }
     });
   }
 
