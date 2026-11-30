@@ -336,7 +336,7 @@
           action.className = 'btn primary small wide';
           action.textContent = 'Choose ' + pm.name;
         } else if (cfg.STRIPE_CHECKOUT) {
-          var isActive = currentUser && currentUser.plan === key;
+          var isActive = currentUser && currentUser.plan === key && currentUser.hasSubscription;
           action = document.createElement('button');
           action.type = 'button';
           action.className = 'btn small wide' + (isActive ? ' reserved' : ' primary');
