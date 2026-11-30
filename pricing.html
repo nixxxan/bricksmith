@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://bricksmith.dev/img/build.jpg">
 <meta name="theme-color" content="#1e1b18">
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -21,13 +21,18 @@
   "mainEntity": [
     {
       "@type": "Question",
+      "name": "Is there a free plan?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes! The Free plan lets you download and use the Bricksmith desktop app on Windows and Mac with your own AI API key or subscription (Claude, ChatGPT, Google One, Anthropic, OpenAI, Gemini, or OpenRouter). It includes 1 game project, full Roblox Studio building, and Blender 3D models." }
+    },
+    {
+      "@type": "Question",
       "name": "What do I need to use Bricksmith?",
-      "acceptedAnswer": { "@type": "Answer", "text": "A Windows 10/11 PC or a Mac, Roblox Studio, and a Bricksmith plan (with Bricksmith AI included) or your own AI plan or API key. Blender is optional for 3D models." }
+      "acceptedAnswer": { "@type": "Answer", "text": "A Windows 10/11 PC or a Mac, Roblox Studio, and either your own AI API key/plan (Free tier) or a paid Bricksmith plan with Bricksmith AI included. Blender is optional and works on all plans." }
     },
     {
       "@type": "Question",
       "name": "Do I need my own AI account?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Every plan includes Bricksmith AI. You can also connect Claude, ChatGPT, Google One (Gemini), OpenCode, or your own API keys." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Only on the Free plan. Every paid plan (Starter and up) includes Bricksmith AI, and you can still connect your own Claude, ChatGPT, Google One (Gemini), OpenCode, or API keys on any plan." }
     },
     {
       "@type": "Question",
@@ -57,23 +62,47 @@
 <main>
   <section id="pricing" class="block page-first">
     <div class="tag">Pricing</div>
-    <h1>Pick a plan. <span class="hl">The AI is included.</span></h1>
-    <p class="lead">Every plan comes with Bricksmith AI, so there's nothing else to sign up for. Bigger plans get stronger models and more AI each month. Already pay for Claude, ChatGPT or Google One? Connect it on any plan and use that instead. Prices in US dollars, billed monthly.</p>
-    <div class="plans" style="margin-top:34px">
+    <h1>Start free, or pick a plan <span class="hl">with AI included.</span></h1>
+    <p class="lead">Start on the Free plan using your own AI API key or subscription — including Roblox Studio building and Blender 3D models. Or pick a paid plan for Bricksmith AI included, more games, automated playtesting, launch kit, and live analytics. Prices in US dollars, billed monthly.</p>
+
+    <article class="free-tier-card">
+      <div class="free-tier-left">
+        <div class="tag">Free forever · Bring your own AI</div>
+        <div class="free-tier-title">
+          <h3>Free</h3>
+          <div class="price"><span class="amt">$0</span><span class="per">/ forever</span></div>
+        </div>
+        <p class="muted">Download the full core Windows &amp; Mac app and connect your own API key (Anthropic, OpenAI, Gemini, OpenRouter) or Claude, ChatGPT, Google One, or OpenCode plan.</p>
+        <div class="row" style="margin-top:16px">
+          <a class="btn primary" href="account.html?mode=signup" id="free-tier-btn">Start free &amp; download</a>
+        </div>
+      </div>
+      <div class="free-tier-right">
+        <p class="incl" style="margin-top:0">Includes:</p>
+        <ul class="checks free-checks">
+          <li class="ai"><b>Bring your own AI:</b> API keys or your own AI plan</li>
+          <li><b>3D models in Blender</b> (included on all plans)</li>
+          <li>Brainstorm chat, guided interview &amp; blueprint</li>
+          <li>Builder agents in your Roblox Studio: scripts, UI, world</li>
+          <li>Live view of what the AI is writing</li>
+          <li>Up to <b>1 game</b> project · 1 computer</li>
+        </ul>
+      </div>
+    </article>
+
+    <div class="plans" style="margin-top:26px">
       <article class="plan">
         <h3>Starter</h3>
         <div class="price"><span class="amt">$4.99</span><span class="per">/ month</span></div>
-        <p class="muted plan-tag">Try it on a small game.</p>
+        <p class="muted plan-tag">Try it with Bricksmith AI included.</p>
         <a class="btn wide" href="#pricing" data-buy="starter">Choose Starter</a>
-        <p class="incl">Includes:</p>
+        <p class="incl">Everything in Free, plus:</p>
         <ul class="checks">
           <li class="ai"><b>AI included:</b> fast model (Claude Haiku)</li>
-          <li>Brainstorm chat and guided interview</li>
-          <li>Game design and build plan you approve</li>
-          <li>Builder agents in your Roblox Studio: scripts, UI, world</li>
-          <li>Live view of what the AI is writing</li>
-          <li>Pauses at usage limits, then carries on</li>
           <li>Up to 2 games</li>
+          <li>3D models built in Blender and brought into Roblox</li>
+          <li>Pauses at usage limits, then carries on</li>
+          <li>Or connect your own AI plan any time</li>
         </ul>
       </article>
       <article class="plan featured">
@@ -99,11 +128,11 @@
         <p class="incl">Everything in Creator, plus:</p>
         <ul class="checks">
           <li class="ai"><b>Top AI for planning:</b> Claude Opus designs and plans, 3.5x the monthly AI</li>
-          <li>3D models built in Blender and brought into Roblox</li>
           <li>Launch kit: thumbnails, icon, shop, promo clips</li>
           <li>Live tab: your game’s numbers and what to fix</li>
           <li>Import an existing game</li>
           <li>Ask the Lead or request changes any time</li>
+          <li>Bricksmith Shorts story video studio</li>
         </ul>
       </article>
       <article class="plan">
@@ -128,10 +157,10 @@
       <div class="cta-copy">
         <div class="tag" id="cta-tag">Desktop App · Windows &amp; Mac</div>
         <h2 id="cta-title">Download Bricksmith</h2>
-        <p class="muted cta-desc" id="cta-desc">Pick a plan above to unlock the Windows &amp; Mac desktop app. Already subscribed? Sign in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.</p>
+        <p class="muted cta-desc" id="cta-desc">Create a free Bricksmith account to download the Windows &amp; Mac desktop app right away (bring your own AI key), or pick a paid plan above for Bricksmith AI included.</p>
       </div>
       <div class="cta-actions" id="cta-actions">
-        <a class="btn primary big" href="#pricing">See plans</a>
+        <a class="btn primary big" href="account.html?mode=signup">Create free account</a>
         <button type="button" class="btn big" id="cta-login-btn">Log in to download</button>
       </div>
     </div>
@@ -141,9 +170,9 @@
     <div class="tag">Questions</div>
     <h2>Good to know</h2>
     <div class="faq">
-      <details><summary>What do I need?</summary><p>A Windows 10/11 PC or a Mac, Roblox Studio, and an AI plan or API key. Blender is optional, for 3D models.</p></details>
-      <details><summary>Do I need my own AI account?</summary><p>No. Every plan includes Bricksmith AI. If you already pay for Claude, ChatGPT or Google One (Gemini), you can connect it instead, and even pick a different AI for each game. API keys stay encrypted on your computer.</p></details>
-      <details><summary>What do I get with a free Bricksmith account?</summary><p>Your own builder profile, a cloud-synced list of your Roblox game ideas and build statuses, your preferred plan reservation for launch, and a place to store your Bricksmith AI licence key and active sessions.</p></details>
+      <details><summary>What do I get on the Free plan?</summary><p>The Free plan unlocks the real Windows &amp; Mac desktop app for 1 game project — including Brainstorm, guided interview, Blueprint, Studio builder agents, and Blender 3D models. You bring your own AI API key (Anthropic, OpenAI, Gemini, OpenRouter) or your own Claude, ChatGPT, Google One, or OpenCode subscription. Upgrade anytime for Bricksmith AI included, more games, playtesting, live charts, launch kit, remote control, and Shorts.</p></details>
+      <details><summary>What do I need?</summary><p>A Windows 10/11 PC or a Mac, Roblox Studio, and either your own AI plan/API key (Free tier) or a paid Bricksmith plan with Bricksmith AI included. Blender is optional and works on all plans, including Free.</p></details>
+      <details><summary>Do I need my own AI account?</summary><p>Only on the Free plan. Every paid plan (Starter and up) includes Bricksmith AI. If you already pay for Claude, ChatGPT or Google One (Gemini), you can connect it on any plan, and even pick a different AI for each game. API keys stay encrypted on your computer.</p></details>
       <details><summary>What if I use up the month's AI?</summary><p>Bricksmith pauses, shows when your allowance resets, and carries on by itself. You can also switch that game to your own AI plan and keep going straight away.</p></details>
       <details><summary>Will it touch my published games?</summary><p>Each new game gets its own place file. Bricksmith only works in an existing game if you import it on purpose.</p></details>
       <details><summary>Is this made by Roblox?</summary><p>No. Bricksmith is an independent tool. It connects to Roblox Studio through Studio's own MCP server.</p></details>
@@ -160,6 +189,6 @@
 
 <script src="config.js?v=5"></script>
 <script src="auth.js?v=5"></script>
-<script src="main.js?v=7"></script>
+<script src="main.js?v=8"></script>
 </body>
 </html>

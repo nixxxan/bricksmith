@@ -444,27 +444,18 @@
     actionsEl.textContent = '';
     if (noteEl) noteEl.hidden = true;
 
-    if (!hasPaidPlan) {
-      if (descEl) descEl.textContent = 'Subscribe to any Bricksmith plan to unlock the Windows & Mac app download. An active subscription is required to sign in and use the app.';
-      var subBtn = document.createElement('button');
-      subBtn.type = 'button';
-      subBtn.className = 'btn primary small';
-      subBtn.textContent = 'Choose a plan';
-      subBtn.addEventListener('click', function () { setDashTab('plan'); });
-      actionsEl.appendChild(subBtn);
-      return;
-    }
-
-    if (descEl) descEl.textContent = 'Loading download links for your subscription…';
+    if (descEl) descEl.textContent = 'Loading download links…';
     Auth.getDownloads().then(function (dl) {
       actionsEl.textContent = '';
       var hasAny = !!(dl && (dl.windowsUrl || dl.macUrl));
       if (!hasAny) {
-        if (descEl) descEl.textContent = 'Your subscription is active! Customer installers will appear here as soon as the first public release is published.';
+        if (descEl) descEl.textContent = 'Your account is ready! Installers will appear here as soon as the next release is published.';
         return;
       }
       if (descEl) {
-        descEl.textContent = 'Bricksmith' + (dl.version ? ' v' + dl.version : '') + ' · Sign in with your Bricksmith account when the app opens — your plan and Bricksmith AI licence sync automatically.';
+        descEl.textContent = hasPaidPlan
+          ? ('Bricksmith' + (dl.version ? ' v' + dl.version : '') + ' · Sign in with your Bricksmith account when the app opens — your plan and Bricksmith AI licence sync automatically.')
+          : ('Bricksmith' + (dl.version ? ' v' + dl.version : '') + ' (Free Plan) · Sign in inside the app and connect your own AI key or subscription in Settings. Includes 1 game project, Roblox Studio, and Blender 3D models.');
       }
       if (dl.windowsUrl) {
         var winA = document.createElement('a');

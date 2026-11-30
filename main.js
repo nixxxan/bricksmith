@@ -53,12 +53,33 @@
       }
     }
 
+    var freeBtn = document.getElementById('free-tier-btn');
+    if (freeBtn) {
+      if (user) {
+        freeBtn.textContent = 'Download Bricksmith ↓';
+        freeBtn.href = '#download';
+        freeBtn.onclick = null;
+      } else {
+        freeBtn.textContent = 'Start free & download';
+        freeBtn.href = 'account.html?mode=signup';
+        freeBtn.onclick = function (e) {
+          if (!Auth) return;
+          e.preventDefault();
+          Auth.openAuthModal('signup', { onSuccess: function () { refreshUI(); } });
+        };
+      }
+    }
+
     if (ctaActions) {
       ctaActions.textContent = '';
       var hasPaid = Boolean(user && user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]);
-      if (hasPaid) {
-        if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith (' + Auth.PLAN_META[user.plan].name + ' Plan)';
-        if (ctaDesc) ctaDesc.textContent = 'Your subscription is active! Download for Windows or Mac, sign in with your Bricksmith account, and start building.';
+      if (user) {
+        if (ctaTitle) ctaTitle.textContent = hasPaid
+          ? ('Download Bricksmith (' + Auth.PLAN_META[user.plan].name + ' Plan)')
+          : 'Download Bricksmith (Free Plan)';
+        if (ctaDesc) ctaDesc.textContent = hasPaid
+          ? 'Your subscription is active! Download for Windows or Mac, sign in with your Bricksmith account, and Bricksmith AI syncs automatically.'
+          : 'Signed in on the Free plan! Download for Windows or Mac, sign in inside the app, and connect your own AI key or subscription in Settings (Roblox Studio + Blender included).';
         var loadingBtn = document.createElement('a');
         loadingBtn.href = 'account.html';
         loadingBtn.className = 'btn primary big';
@@ -83,33 +104,23 @@
             ctaActions.appendChild(macA);
           }
           var dashA = document.createElement('a');
-          dashA.href = 'account.html';
+          dashA.href = hasPaid ? 'account.html' : pricingHref;
           dashA.className = 'btn big';
-          dashA.textContent = 'My account';
+          dashA.textContent = hasPaid ? 'My account' : 'Upgrade for Bricksmith AI';
           ctaActions.appendChild(dashA);
         }).catch(function () {
           loadingBtn.textContent = 'Open my account to download';
         });
-      } else if (user) {
-        if (ctaTitle) ctaTitle.textContent = 'Subscribe to download Bricksmith';
-        if (ctaDesc) ctaDesc.textContent = 'Signed in as ' + (user.displayName || '@' + user.username) + '. Pick any plan above to unlock the Windows & Mac app download — an active subscription is required to use Bricksmith.';
-        var planLink = document.createElement('a');
-        planLink.href = pricingHref;
-        planLink.className = 'btn primary big';
-        planLink.textContent = 'Choose a plan';
-        var dashLink = document.createElement('a');
-        dashLink.href = 'account.html';
-        dashLink.className = 'btn big';
-        dashLink.textContent = 'Open builder dashboard';
-        ctaActions.appendChild(planLink);
-        ctaActions.appendChild(dashLink);
       } else {
         if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith for Windows & Mac';
-        if (ctaDesc) ctaDesc.textContent = 'Pick a plan to unlock the Bricksmith desktop app. Already subscribed? Log in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.';
-        var pBtn = document.createElement('a');
-        pBtn.href = pricingHref;
-        pBtn.className = 'btn primary big';
-        pBtn.textContent = 'See plans';
+        if (ctaDesc) ctaDesc.textContent = 'Create a free Bricksmith account to download the desktop app right away (bring your own AI key + Blender included), or pick a paid plan for Bricksmith AI included.';
+        var sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.className = 'btn primary big';
+        sBtn.textContent = 'Start free & download';
+        sBtn.addEventListener('click', function () {
+          Auth.openAuthModal('signup', { onSuccess: refreshUI });
+        });
         var lBtn = document.createElement('button');
         lBtn.type = 'button';
         lBtn.className = 'btn big';
@@ -117,7 +128,7 @@
         lBtn.addEventListener('click', function () {
           Auth.openAuthModal('login', { onSuccess: refreshUI });
         });
-        ctaActions.appendChild(pBtn);
+        ctaActions.appendChild(sBtn);
         ctaActions.appendChild(lBtn);
       }
     }
