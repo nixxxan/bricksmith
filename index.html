@@ -19,23 +19,54 @@
 <link rel="icon" href="img/icon.png">
 <link rel="stylesheet" href="style.css?v=4">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Bricksmith",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Windows, macOS",
-  "url": "https://bricksmith.dev/",
-  "image": "https://bricksmith.dev/img/build.jpg",
-  "description": "Multi-agent AI crew that designs, builds, playtests, and launches Roblox games inside Roblox Studio.",
-  "offers": {
-    "@type": "AggregateOffer",
-    "priceCurrency": "USD",
-    "lowPrice": "4.99",
-    "highPrice": "29.99",
-    "offerCount": "4"
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Bricksmith",
+    "alternateName": ["Bricksmith AI", "Bricksmith Dev", "Bricksmith Roblox"],
+    "url": "https://bricksmith.dev/"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Bricksmith",
+    "alternateName": "Bricksmith AI",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, macOS",
+    "url": "https://bricksmith.dev/",
+    "image": "https://bricksmith.dev/img/build.jpg",
+    "description": "Multi-agent AI crew that designs, builds, playtests, and launches Roblox games inside Roblox Studio.",
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "USD",
+      "lowPrice": "4.99",
+      "highPrice": "29.99",
+      "offerCount": "4"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What do I need to use Bricksmith?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A Windows 10/11 PC or a Mac, Roblox Studio, and a Bricksmith plan (with Bricksmith AI included) or your own AI plan or API key. Blender is optional for 3D models." }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need my own AI account?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Every plan includes Bricksmith AI. You can also connect Claude, ChatGPT, Google One (Gemini), OpenCode, or your own API keys." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Bricksmith made by Roblox?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Bricksmith is an independent tool that connects to Roblox Studio through Studio's own MCP server." }
+      }
+    ]
   }
-}
+]
 </script>
 </head>
 <body>
