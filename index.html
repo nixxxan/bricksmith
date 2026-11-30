@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://bricksmith.dev/img/build.jpg">
 <meta name="theme-color" content="#1e1b18">
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="application/ld+json">
 [
   {
@@ -74,6 +74,7 @@
 <header class="top">
   <a class="brand" href="#top" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
   <nav>
+    <a href="#demo">Live demo</a>
     <a href="#features">Features</a>
     <a href="#how">How it works</a>
     <a href="#pricing">Pricing</a>
@@ -94,7 +95,8 @@
       <p class="lead">Bricksmith gives you a team of specialist AI agents. They design your game, plan it, build it inside your own Roblox Studio, playtest it, and get it ready to launch.</p>
       <div class="row">
         <a class="btn primary big" href="account.html?mode=signup" id="hero-account-btn">Create free account</a>
-        <a class="btn big" href="#pricing">See plans</a>
+        <a class="btn big" href="#demo">Try live demo</a>
+        <a class="btn big ghost-btn" href="#pricing">See plans</a>
       </div>
       <p class="fine">Free account to save game ideas and reserve a plan. Paid plans from $4.99 a month with AI included — or connect your own Claude, ChatGPT or Google One plan.</p>
     </div>
@@ -106,6 +108,42 @@
 
   <section class="strip" aria-label="What it connects to">
     <span>Roblox Studio MCP</span><span>Blender</span><span>Claude</span><span>ChatGPT</span><span>Gemini &amp; Google One</span><span>OpenRouter</span><span>Live Roblox charts</span>
+  </section>
+
+  <section id="demo" class="block demo-section">
+    <div class="demo-head">
+      <div>
+        <div class="tag">Interactive preview · Runs in your browser</div>
+        <h2>Try the actual Bricksmith app.</h2>
+        <p class="lead demo-lead">Click around the real desktop interface right here. Brainstorm your own game idea, inspect a blueprint, or watch the agent crew write Luau live — simulated locally in your browser with no download or account needed.</p>
+      </div>
+      <div class="demo-head-actions">
+        <button type="button" class="btn small" id="demo-reset-btn" title="Reset interactive preview">↺ Reset</button>
+        <a class="btn primary small" href="demo.html" target="_blank" rel="noopener">Open full screen ↗</a>
+      </div>
+    </div>
+
+    <div class="demo-tabs" role="tablist" aria-label="Jump to an app screen">
+      <button type="button" class="demo-tab active" data-demo-jump="build">Live Build</button>
+      <button type="button" class="demo-tab" data-demo-jump="brainstorm">Brainstorm</button>
+      <button type="button" class="demo-tab" data-demo-jump="blueprint">Blueprint</button>
+      <button type="button" class="demo-tab" data-demo-jump="launch">Launch Kit</button>
+      <button type="button" class="demo-tab" data-demo-jump="live">Live Ops</button>
+      <button type="button" class="demo-tab" data-demo-jump="tweak">Ask Lead</button>
+      <button type="button" class="demo-tab" data-demo-jump="market">Market Charts</button>
+      <button type="button" class="demo-tab" data-demo-jump="shorts">Shorts Studio</button>
+      <button type="button" class="demo-tab" data-demo-jump="settings">Settings &amp; Skills</button>
+    </div>
+
+    <div class="demo-window">
+      <div class="demo-chrome" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">Bricksmith — Desktop App Preview</span>
+        <span class="win-status"><i></i> Simulated · Local</span>
+      </div>
+      <iframe id="demo-frame" class="demo-frame" src="demo.html?embed=1" title="Interactive Bricksmith desktop app preview" loading="lazy"></iframe>
+    </div>
+    <p class="fine">Tip: Try clicking <b>+ New</b> in the sidebar to brainstorm your own game, or press <b>Approve &amp; build ▶</b> on Skyrail Obby. <a href="demo.html" style="color:var(--accent);font-weight:700;text-decoration:none">Open full-screen preview ↗</a></p>
   </section>
 
   <section id="features" class="block">
@@ -239,11 +277,11 @@
 <footer>
   <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
   <p class="fine">Bricksmith is not affiliated with or endorsed by Roblox Corporation. Roblox and Roblox Studio are trademarks of Roblox Corporation. Blender is a trademark of the Blender Foundation.</p>
-  <p class="fine">© <span data-year></span> Bricksmith · <a href="account.html">Account</a> · <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></p>
+  <p class="fine">© <span data-year></span> Bricksmith · <a href="demo.html">Live demo</a> · <a href="account.html">Account</a> · <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></p>
 </footer>
 
 <script src="config.js?v=5"></script>
 <script src="auth.js?v=5"></script>
-<script src="main.js?v=5"></script>
+<script src="main.js?v=6"></script>
 </body>
 </html>

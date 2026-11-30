@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive App Preview — Bricksmith</title>
+  <meta name="description" content="Try an interactive browser preview of the Bricksmith desktop app: brainstorm a Roblox game, review blueprints, watch AI agents build live, playtest, and launch." />
+  <link rel="canonical" href="https://bricksmith.dev/demo.html" />
+  <meta name="theme-color" content="#1e1b18" />
+  <link rel="icon" href="img/icon.png" />
+  <link rel="stylesheet" href="demo/app.css?v=1" />
+</head>
+<body>
+  <div class="demo-bar" id="demo-bar">
+    <a class="demo-back" href="index.html">← bricksmith.dev</a>
+    <span class="demo-badge"><i></i> Interactive Preview</span>
+    <span class="demo-note">Simulated locally in your browser — click anything!</span>
+    <div class="demo-jumps" id="demo-jumps">
+      <button type="button" class="demo-jump on" data-jump="build">Live Build</button>
+      <button type="button" class="demo-jump" data-jump="brainstorm">Brainstorm</button>
+      <button type="button" class="demo-jump" data-jump="blueprint">Blueprint</button>
+      <button type="button" class="demo-jump" data-jump="launch">Launch Kit</button>
+      <button type="button" class="demo-jump" data-jump="live">Live Ops</button>
+      <button type="button" class="demo-jump" data-jump="tweak">Ask Lead</button>
+      <button type="button" class="demo-jump" data-jump="market">Market</button>
+      <button type="button" class="demo-jump" data-jump="shorts">Shorts</button>
+      <button type="button" class="demo-jump" data-jump="settings">Settings</button>
+      <button type="button" class="demo-jump" id="demo-reset" title="Reset preview to initial state">↺ Reset</button>
+      <a class="demo-cta" href="index.html#pricing">Get Bricksmith →</a>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var bar = document.getElementById('demo-bar');
+      if (params.get('embed') === '1' && bar) {
+        bar.hidden = true;
+      }
+      var jumps = document.querySelectorAll('[data-jump]');
+      for (var i = 0; i < jumps.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            for (var j = 0; j < jumps.length; j++) jumps[j].classList.remove('on');
+            btn.classList.add('on');
+            if (window.__bsDemoNav) window.__bsDemoNav(btn.getAttribute('data-jump'));
+          });
+        })(jumps[i]);
+      }
+      var resetBtn = document.getElementById('demo-reset');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          if (window.__bsDemo) window.__bsDemo.reset();
+        });
+      }
+    })();
+  </script>
+  <script src="demo/demo-engine.js?v=1"></script>
+  <script type="module" src="demo/app.js?v=1"></script>
+</body>
+</html>

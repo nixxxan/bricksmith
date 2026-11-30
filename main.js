@@ -196,4 +196,57 @@
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
+
+  // Interactive embedded Bricksmith desktop preview controls
+  var demoFrame = document.getElementById('demo-frame');
+  var demoTabs = document.querySelectorAll('[data-demo-jump]');
+  var demoResetBtn = document.getElementById('demo-reset-btn');
+  var demoStarted = false;
+  var demoLoaded = false;
+
+  function postDemo(msg) {
+    if (!demoFrame || !demoFrame.contentWindow) return;
+    try { demoFrame.contentWindow.postMessage(msg, window.location.origin); } catch (e) {}
+  }
+
+  if (demoFrame) {
+    demoFrame.addEventListener('load', function () {
+      demoLoaded = true;
+      if (demoStarted) postDemo({ type: 'bs-demo-start-build' });
+    });
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting && !demoStarted) {
+            demoStarted = true;
+            if (demoLoaded) postDemo({ type: 'bs-demo-start-build' });
+            io.disconnect();
+            break;
+          }
+        }
+      }, { threshold: 0.25 });
+      io.observe(demoFrame);
+    }
+  }
+
+  for (var t = 0; t < demoTabs.length; t++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        for (var j = 0; j < demoTabs.length; j++) demoTabs[j].classList.remove('active');
+        btn.classList.add('active');
+        demoStarted = true;
+        postDemo({ type: 'bs-demo-jump', target: btn.getAttribute('data-demo-jump') });
+      });
+    })(demoTabs[t]);
+  }
+
+  if (demoResetBtn) {
+    demoResetBtn.addEventListener('click', function () {
+      for (var j = 0; j < demoTabs.length; j++) {
+        demoTabs[j].classList.toggle('active', demoTabs[j].getAttribute('data-demo-jump') === 'build');
+      }
+      postDemo({ type: 'bs-demo-reset' });
+    });
+  }
 })();
