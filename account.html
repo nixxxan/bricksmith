@@ -127,9 +127,19 @@
           <button type="button" class="btn small" id="top-manage-sub-btn">Manage subscription</button>
         </div>
       </div>
-      <p class="muted panel-desc" id="download-desc" style="margin-bottom:14px">Windows 10/11 &amp; Mac. Sign in with your Bricksmith account when the app opens — an active subscription is required to use the app.</p>
+      <p class="muted panel-desc" id="download-desc" style="margin-bottom:14px">Windows 10/11 &amp; Mac. Sign in with your Bricksmith account when the app opens.</p>
       <div id="download-actions" class="form-actions"></div>
-      <p class="fine" id="download-note" hidden>First time opening? On Windows click <b>More info → Run anyway</b> if SmartScreen asks. On Mac, unzip and right-click <b>Install Bricksmith.command → Open</b>.</p>
+      <div id="download-note" class="sub-panel" style="margin-top:14px;padding:14px 16px" hidden>
+        <div class="tag" style="margin-bottom:6px">First-time install · Windows &amp; Mac security notice</div>
+        <p class="fine" style="margin:0 0 8px">Bricksmith is an independent desktop app and is not yet signed with a paid Apple/Microsoft certificate, so your OS may show a one-time warning:</p>
+        <p class="fine" style="margin:0 0 8px"><b>Windows (SmartScreen):</b> Unzip the folder, double-click <code>Bricksmith.exe</code>, then click <b>More info → Run anyway</b>. After that, updates install automatically inside the app.</p>
+        <p class="fine" style="margin:0 0 6px"><b>Mac (Fastest — skips Gatekeeper popup):</b> Open <b>Terminal</b> and paste this command:</p>
+        <div class="form-actions" style="margin:6px 0 8px;gap:8px;align-items:center">
+          <code id="mac-cmd-code" style="flex:1;padding:8px 10px;background:#161411;border:1px solid #463f37;font-size:12px;overflow-x:auto;white-space:nowrap">curl -fsSL https://bricksmith.dev/install-mac.sh | bash</code>
+          <button type="button" class="btn small" id="copy-mac-cmd-btn">Copy</button>
+        </div>
+        <p class="fine" style="margin:0">Or if you downloaded the Mac <code>.zip</code>: unzip it, <b>right-click</b> <code>Install Bricksmith.command</code> → <b>Open</b> (or go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>).</p>
+      </div>
     </div>
 
     <div class="dash-tabs" role="tablist">

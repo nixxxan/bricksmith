@@ -479,6 +479,21 @@
     });
   }
 
+  var copyMacCmdBtn = document.getElementById('copy-mac-cmd-btn');
+  if (copyMacCmdBtn) {
+    copyMacCmdBtn.addEventListener('click', function () {
+      var cmd = (document.getElementById('mac-cmd-code') || {}).textContent || '';
+      if (!cmd) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(function () {
+          Auth.toast('Mac install command copied! Paste it into Terminal.', 'ok');
+        }, function () {
+          Auth.toast('Select and copy the command manually.', 'error');
+        });
+      }
+    });
+  }
+
   // --- Licence Key Vault ---
 
   document.getElementById('lic-toggle').addEventListener('click', function () {

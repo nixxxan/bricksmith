@@ -2,6 +2,25 @@
 (function () {
   var TOKEN_KEY = 'bricksmith_token';
   var USER_KEY = 'bricksmith_user';
+  var DEVICE_KEY = 'bricksmith_did';
+
+  function getOrCreateDeviceId() {
+    var id = '';
+    try { id = localStorage.getItem(DEVICE_KEY) || ''; } catch (e) {}
+    if (!id) {
+      var m = document.cookie.match(/(?:^|;\s*)bs_did=([a-zA-Z0-9_-]{16,64})/);
+      if (m) id = m[1];
+    }
+    if (!id) {
+      var bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+      id = 'dev_' + Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    try { localStorage.setItem(DEVICE_KEY, id); } catch (e) {}
+    try { document.cookie = 'bs_did=' + id + '; path=/; max-age=31536000; SameSite=Lax'; } catch (e) {}
+    return id;
+  }
 
   var AVATAR_COLORS = [
     { hex: '#ff6a13', name: 'Brick Orange' },
@@ -105,7 +124,8 @@
   }
 
   function signup(payload) {
-    return apiRequest('POST', '/api/auth/signup', payload, { noAuth: true }).then(function (data) {
+    var body = Object.assign({}, payload, { deviceId: getOrCreateDeviceId() });
+    return apiRequest('POST', '/api/auth/signup', body, { noAuth: true }).then(function (data) {
       setToken(data.token);
       setCachedUser(data.user);
       notifyAuthChange(data.user);
