@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://bricksmith.dev/img/build.jpg">
 <meta name="theme-color" content="#1e1b18">
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="application/ld+json">
 [
   {
@@ -44,27 +44,6 @@
       "highPrice": "29.99",
       "offerCount": "4"
     }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What do I need to use Bricksmith?",
-        "acceptedAnswer": { "@type": "Answer", "text": "A Windows 10/11 PC or a Mac, Roblox Studio, and a Bricksmith plan (with Bricksmith AI included) or your own AI plan or API key. Blender is optional for 3D models." }
-      },
-      {
-        "@type": "Question",
-        "name": "Do I need my own AI account?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No. Every plan includes Bricksmith AI. You can also connect Claude, ChatGPT, Google One (Gemini), OpenCode, or your own API keys." }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Bricksmith made by Roblox?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No. Bricksmith is an independent tool that connects to Roblox Studio through Studio's own MCP server." }
-      }
-    ]
   }
 ]
 </script>
@@ -72,14 +51,12 @@
 <body>
 
 <header class="top">
-  <a class="brand" href="#top" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
-  <nav>
-    <a href="#demo">Live demo</a>
-    <a href="#features">Features</a>
-    <a href="#how">How it works</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#download">Download</a>
-    <a href="#faq">FAQ</a>
+  <a class="brand" href="index.html" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
+  <nav aria-label="Primary">
+    <a href="index.html" class="active" aria-current="page">Home</a>
+    <a href="demo.html">Live demo</a>
+    <a href="features.html">Features</a>
+    <a href="pricing.html">Pricing</a>
   </nav>
   <div class="header-auth" id="header-auth">
     <a class="btn small" href="account.html?mode=login">Log in</a>
@@ -94,14 +71,17 @@
       <h1>Your AI plan,<br>a whole Roblox<br><span class="hl">build crew.</span></h1>
       <p class="lead">Bricksmith gives you a team of specialist AI agents. They design your game, plan it, build it inside your own Roblox Studio, playtest it, and get it ready to launch.</p>
       <div class="row">
-        <a class="btn primary big" href="account.html?mode=signup" id="hero-account-btn">Create free account</a>
-        <a class="btn big" href="#demo">Try live demo</a>
-        <a class="btn big ghost-btn" href="#pricing">See plans</a>
+        <a class="btn primary big" href="demo.html">Try live app demo</a>
+        <a class="btn big" href="account.html?mode=signup" id="hero-account-btn">Create free account</a>
+        <a class="btn big ghost-btn" href="pricing.html">See plans</a>
       </div>
-      <p class="fine">Free account to save game ideas and reserve a plan. Paid plans from $4.99 a month with AI included — or connect your own Claude, ChatGPT or Google One plan.</p>
+      <p class="fine">Try the interactive app preview right in your browser with no download. Paid plans from $4.99/mo with AI included — or connect your own Claude, ChatGPT, or Google One plan.</p>
     </div>
     <figure class="shot hero-shot">
-      <img src="img/build.jpg" width="1440" height="900" alt="Bricksmith building a game: agent feed, live code being written, and the task list">
+      <a href="demo.html" class="shot-link" aria-label="Open interactive Bricksmith app demo">
+        <img src="img/build.jpg" width="1440" height="900" alt="Bricksmith building a game: agent feed, live code being written, and the task list">
+        <span class="shot-pill">▶ Click to try live demo</span>
+      </a>
       <figcaption>Agents building a tycoon in Roblox Studio. You see every step and the code as it's written.</figcaption>
     </figure>
   </section>
@@ -110,166 +90,40 @@
     <span>Roblox Studio MCP</span><span>Blender</span><span>Claude</span><span>ChatGPT</span><span>Gemini &amp; Google One</span><span>OpenRouter</span><span>Live Roblox charts</span>
   </section>
 
-  <section id="demo" class="block demo-section">
-    <div class="demo-head">
-      <div>
-        <div class="tag">Interactive preview · Runs in your browser</div>
-        <h2>Try the actual Bricksmith app.</h2>
-        <p class="lead demo-lead">Click around the real desktop interface right here. Brainstorm your own game idea, inspect a blueprint, or watch the agent crew write Luau live — simulated locally in your browser with no download or account needed.</p>
-      </div>
-      <div class="demo-head-actions">
-        <button type="button" class="btn small" id="demo-reset-btn" title="Reset interactive preview">↺ Reset</button>
-        <a class="btn primary small" href="demo.html" target="_blank" rel="noopener">Open full screen ↗</a>
-      </div>
-    </div>
-
-    <div class="demo-tabs" role="tablist" aria-label="Jump to an app screen">
-      <button type="button" class="demo-tab active" data-demo-jump="build">Live Build</button>
-      <button type="button" class="demo-tab" data-demo-jump="brainstorm">Brainstorm</button>
-      <button type="button" class="demo-tab" data-demo-jump="blueprint">Blueprint</button>
-      <button type="button" class="demo-tab" data-demo-jump="launch">Launch Kit</button>
-      <button type="button" class="demo-tab" data-demo-jump="live">Live Ops</button>
-      <button type="button" class="demo-tab" data-demo-jump="tweak">Ask Lead</button>
-      <button type="button" class="demo-tab" data-demo-jump="market">Market Charts</button>
-      <button type="button" class="demo-tab" data-demo-jump="shorts">Shorts Studio</button>
-      <button type="button" class="demo-tab" data-demo-jump="settings">Settings &amp; Skills</button>
-    </div>
-
-    <div class="demo-window">
-      <div class="demo-chrome" aria-hidden="true">
-        <span class="win-dots"><i></i><i></i><i></i></span>
-        <span class="win-title">Bricksmith — Desktop App Preview</span>
-        <span class="win-status"><i></i> Simulated · Local</span>
-      </div>
-      <iframe id="demo-frame" class="demo-frame" src="demo.html?embed=1" title="Interactive Bricksmith desktop app preview" loading="lazy"></iframe>
-    </div>
-    <p class="fine">Tip: Try clicking <b>+ New</b> in the sidebar to brainstorm your own game, or press <b>Approve &amp; build ▶</b> on Skyrail Obby. <a href="demo.html" style="color:var(--accent);font-weight:700;text-decoration:none">Open full-screen preview ↗</a></p>
-  </section>
-
-  <section id="features" class="block">
-    <div class="tag">What it does</div>
-    <h2>Not a chatbot that writes snippets.<br>A crew that ships a game.</h2>
+  <section class="block home-hub">
     <div class="grid">
-      <article class="card"><h3>A crew, not one prompt</h3><p>A lead designer, an architect, gameplay and UI programmers, an environment artist, a 3D artist, a reviewer and a playtester. Each one gets only the context it needs.</p></article>
-      <article class="card"><h3>Builds in your Studio</h3><p>Bricksmith opens Roblox Studio, switches on its MCP connection and works in your place: scripts, UI, terrain, lighting and assets, with a syntax check before anything lands.</p></article>
-      <article class="card"><h3>Real 3D models</h3><p>For hero props it opens Blender, models the asset, and brings it into Roblox at the right size. Otherwise it uses Roblox's own AI mesh and material generation.</p></article>
-      <article class="card"><h3>Ideas from the live charts</h3><p>Brainstorm with an AI that reads what's trending on Roblox right now. Score your idea against the market before you build.</p></article>
-      <article class="card"><h3>Playtests that actually play</h3><p>The playtester walks the core loop, presses keys, clicks the UI and checks layouts for phones and gamepads, then the fixer repairs what broke.</p></article>
-      <article class="card"><h3>Doesn't waste your usage</h3><p>Cheaper models for simple work, the strongest model where it matters, prompt caching, small edits instead of rewrites, and filtered logs.</p></article>
-      <article class="card"><h3>Stops at your limit, then carries on</h3><p>When your AI plan's limit runs out, Bricksmith shows when it resets and continues by itself, even after you close the app.</p></article>
-      <article class="card"><h3>Control it from anywhere</h3><p>Watch the agents, approve plans, pause, or ask for changes from your phone or MacBook, on any Wi-Fi.</p></article>
-      <article class="card"><h3>Launch kit</h3><p>Thumbnails and icons, a shop with secure purchases, store copy and short promo clips. Then a Live tab that reads your game's numbers and tells you what to fix.</p></article>
+      <a class="card hub-card" href="demo.html">
+        <div class="tag">Interactive sandbox</div>
+        <h3>Try the actual app</h3>
+        <p>Click around the real Bricksmith interface in your browser — brainstorm a game, inspect blueprints, and watch agents stream Luau live.</p>
+        <span class="hub-link">Launch interactive preview →</span>
+      </a>
+      <a class="card hub-card" href="features.html">
+        <div class="tag">Crew &amp; workflow</div>
+        <h3>Features &amp; how it works</h3>
+        <p>Meet the 8 specialist agents, see the 4-step build flow, Blender 3D modeling, automated playtesting, and the launch kit.</p>
+        <span class="hub-link">Explore features →</span>
+      </a>
+      <a class="card hub-card" href="pricing.html">
+        <div class="tag">From $4.99 / month</div>
+        <h3>Plans, download &amp; FAQ</h3>
+        <p>Compare Starter, Creator, Pro, and Studio plans with Bricksmith AI included — or connect your own AI subscription on any plan.</p>
+        <span class="hub-link">See plans &amp; FAQ →</span>
+      </a>
     </div>
   </section>
 
-  <section id="how" class="block">
-    <div class="tag">How it works</div>
-    <h2>Four steps. You stay in charge.</h2>
-    <ol class="steps">
-      <li><span class="num">01</span><div><h3>Brainstorm</h3><p>Chat about the game you want, or answer a short interview where every question has ready options or your own answer.</p></div></li>
-      <li><span class="num">02</span><div><h3>Approve the plan</h3><p>The designer writes the game design. The architect turns it into contracts, milestones and tasks. Nothing is built until you say go.</p></div></li>
-      <li><span class="num">03</span><div><h3>Agents build it</h3><p>They work through the tasks in Roblox Studio, playtest at every milestone and fix what fails. You see what they're thinking and writing, live.</p></div></li>
-      <li><span class="num">04</span><div><h3>Launch and improve</h3><p>Run the launch kit, then ask the Lead for changes in plain words. Bricksmith learns from every build.</p></div></li>
-    </ol>
-    <div class="duo">
-      <figure class="shot"><img src="img/brainstorm.jpg" width="1440" height="900" loading="lazy" alt="Brainstorm chat with a Build now button"><figcaption>Brainstorm, then press Build now.</figcaption></figure>
-      <figure class="shot"><img src="img/market.jpg" width="1440" height="900" loading="lazy" alt="Market page with trending Roblox games and genres"><figcaption>Live Roblox charts and game reviews.</figcaption></figure>
-    </div>
-  </section>
-
-  <section id="pricing" class="block">
-    <div class="tag">Pricing</div>
-    <h2>Pick a plan. The AI is included.</h2>
-    <p class="lead pricing-lead">Every plan comes with Bricksmith AI, so there's nothing else to sign up for. Bigger plans get stronger models and more AI each month. Already pay for Claude, ChatGPT or Google One? Connect it on any plan and use that instead. Prices in US dollars, billed monthly.</p>
-    <div class="plans">
-      <article class="plan">
-        <h3>Starter</h3>
-        <div class="price"><span class="amt">$4.99</span><span class="per">/ month</span></div>
-        <p class="muted plan-tag">Try it on a small game.</p>
-        <a class="btn wide" href="#pricing" data-buy="starter">Choose Starter</a>
-        <p class="incl">Includes:</p>
-        <ul class="checks">
-          <li class="ai"><b>AI included:</b> fast model (Claude Haiku)</li>
-          <li>Brainstorm chat and guided interview</li>
-          <li>Game design and build plan you approve</li>
-          <li>Builder agents in your Roblox Studio: scripts, UI, world</li>
-          <li>Live view of what the AI is writing</li>
-          <li>Pauses at usage limits, then carries on</li>
-          <li>Up to 2 games</li>
-        </ul>
-      </article>
-      <article class="plan featured">
-        <div class="badge">Most popular</div><h3>Creator</h3>
-        <div class="price"><span class="amt">$9.99</span><span class="per">/ month</span></div>
-        <p class="muted plan-tag">For your first real release.</p>
-        <a class="btn primary wide" href="#pricing" data-buy="creator">Choose Creator</a>
-        <p class="incl">Everything in Starter, plus:</p>
-        <ul class="checks">
-          <li class="ai"><b>Stronger AI:</b> Claude Sonnet builds your game, 2.25x the monthly AI</li>
-          <li>Unlimited games</li>
-          <li>Playtester agent that plays your game, plus auto-fix</li>
-          <li>Code review and polish passes</li>
-          <li>Live Roblox charts and Score my idea</li>
-          <li>Remote control from your phone on the same Wi-Fi</li>
-        </ul>
-      </article>
-      <article class="plan">
-        <h3>Pro</h3>
-        <div class="price"><span class="amt">$14.99</span><span class="per">/ month</span></div>
-        <p class="muted plan-tag">Ship it and grow it.</p>
-        <a class="btn wide" href="#pricing" data-buy="pro">Choose Pro</a>
-        <p class="incl">Everything in Creator, plus:</p>
-        <ul class="checks">
-          <li class="ai"><b>Top AI for planning:</b> Claude Opus designs and plans, 3.5x the monthly AI</li>
-          <li>3D models built in Blender and brought into Roblox</li>
-          <li>Launch kit: thumbnails, icon, shop, promo clips</li>
-          <li>Live tab: your game’s numbers and what to fix</li>
-          <li>Import an existing game</li>
-          <li>Ask the Lead or request changes any time</li>
-        </ul>
-      </article>
-      <article class="plan">
-        <h3>Studio</h3>
-        <div class="price"><span class="amt">$29.99</span><span class="per">/ month</span></div>
-        <p class="muted plan-tag">For serious creators and small teams.</p>
-        <a class="btn wide" href="#pricing" data-buy="studio">Choose Studio</a>
-        <p class="incl">Everything in Pro, plus:</p>
-        <ul class="checks">
-          <li class="ai"><b>Best AI everywhere:</b> Claude Opus on every agent, 7.5x the monthly AI</li>
-          <li>Remote control on any Wi-Fi or mobile data</li>
-          <li>Use on up to 3 computers, Windows and Mac</li>
-          <li>Early access to new features</li>
-          <li>Priority support</li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <section id="download" class="block">
+  <section id="download" class="block home-cta">
     <div class="cta-banner">
       <div class="cta-copy">
         <div class="tag" id="cta-tag">Desktop App · Windows &amp; Mac</div>
         <h2 id="cta-title">Download Bricksmith</h2>
-        <p class="muted cta-desc" id="cta-desc">Pick a plan above to unlock the Windows &amp; Mac desktop app. Already subscribed? Sign in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.</p>
+        <p class="muted cta-desc" id="cta-desc">Pick a plan to unlock the Windows &amp; Mac desktop app. Already subscribed? Sign in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.</p>
       </div>
       <div class="cta-actions" id="cta-actions">
-        <a class="btn primary big" href="#pricing">See plans</a>
+        <a class="btn primary big" href="pricing.html">See plans</a>
         <button type="button" class="btn big" id="cta-login-btn">Log in to download</button>
       </div>
-    </div>
-  </section>
-
-  <section id="faq" class="block">
-    <div class="tag">Questions</div>
-    <h2>Good to know</h2>
-    <div class="faq">
-      <details><summary>What do I need?</summary><p>A Windows 10/11 PC or a Mac, Roblox Studio, and an AI plan or API key. Blender is optional, for 3D models.</p></details>
-      <details><summary>Do I need my own AI account?</summary><p>No. Every plan includes Bricksmith AI. If you already pay for Claude, ChatGPT or Google One (Gemini), you can connect it instead, and even pick a different AI for each game. API keys stay encrypted on your computer.</p></details>
-      <details><summary>What do I get with a free Bricksmith account?</summary><p>Your own builder profile, a cloud-synced list of your Roblox game ideas and build statuses, your preferred plan reservation for launch, and a place to store your Bricksmith AI licence key and active sessions.</p></details>
-      <details><summary>What if I use up the month's AI?</summary><p>Bricksmith pauses, shows when your allowance resets, and carries on by itself. You can also switch that game to your own AI plan and keep going straight away.</p></details>
-      <details><summary>Will it touch my published games?</summary><p>Each new game gets its own place file. Bricksmith only works in an existing game if you import it on purpose.</p></details>
-      <details><summary>Is this made by Roblox?</summary><p>No. Bricksmith is an independent tool. It connects to Roblox Studio through Studio's own MCP server.</p></details>
-      <details><summary>Need help or have a billing question?</summary><p>Email us anytime at <a href="mailto:support@bricksmith.dev" style="color:var(--accent);font-weight:700">support@bricksmith.dev</a>.</p></details>
     </div>
   </section>
 </main>
@@ -277,11 +131,11 @@
 <footer>
   <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
   <p class="fine">Bricksmith is not affiliated with or endorsed by Roblox Corporation. Roblox and Roblox Studio are trademarks of Roblox Corporation. Blender is a trademark of the Blender Foundation.</p>
-  <p class="fine">© <span data-year></span> Bricksmith · <a href="demo.html">Live demo</a> · <a href="account.html">Account</a> · <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></p>
+  <p class="fine">© <span data-year></span> Bricksmith · <a href="demo.html">Live demo</a> · <a href="features.html">Features</a> · <a href="pricing.html">Pricing</a> · <a href="account.html">Account</a> · <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></p>
 </footer>
 
 <script src="config.js?v=5"></script>
 <script src="auth.js?v=5"></script>
-<script src="main.js?v=6"></script>
+<script src="main.js?v=7"></script>
 </body>
 </html>

@@ -3,6 +3,18 @@
   var links = cfg.BUY || {};
   var Auth = window.BricksmithAuth;
 
+  // Backward-compatible hash redirects for legacy single-page links (e.g. /#pricing from the desktop app)
+  var pathName = window.location.pathname || '';
+  var isHome = /\/$|^$|\/index\.html$/i.test(pathName);
+  if (isHome && window.location.hash) {
+    var h = window.location.hash.toLowerCase();
+    if (h === '#pricing' || h === '#faq') { window.location.replace('pricing.html' + h); return; }
+    if (h === '#features' || h === '#how') { window.location.replace('features.html' + h); return; }
+    if (h === '#demo') { window.location.replace('demo.html'); return; }
+  }
+  var onPricingPage = /pricing\.html$/i.test(pathName);
+  var pricingHref = onPricingPage ? '#pricing' : 'pricing.html';
+
   var headerAuth = document.getElementById('header-auth');
   var heroAccountBtn = document.getElementById('hero-account-btn');
   var ctaTitle = document.getElementById('cta-title');
@@ -82,7 +94,7 @@
         if (ctaTitle) ctaTitle.textContent = 'Subscribe to download Bricksmith';
         if (ctaDesc) ctaDesc.textContent = 'Signed in as ' + (user.displayName || '@' + user.username) + '. Pick any plan above to unlock the Windows & Mac app download — an active subscription is required to use Bricksmith.';
         var planLink = document.createElement('a');
-        planLink.href = '#pricing';
+        planLink.href = pricingHref;
         planLink.className = 'btn primary big';
         planLink.textContent = 'Choose a plan';
         var dashLink = document.createElement('a');
@@ -93,9 +105,9 @@
         ctaActions.appendChild(dashLink);
       } else {
         if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith for Windows & Mac';
-        if (ctaDesc) ctaDesc.textContent = 'Pick a plan above to unlock the Bricksmith desktop app. Already subscribed? Log in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.';
+        if (ctaDesc) ctaDesc.textContent = 'Pick a plan to unlock the Bricksmith desktop app. Already subscribed? Log in to download Bricksmith right away — your plan and Bricksmith AI sync automatically.';
         var pBtn = document.createElement('a');
-        pBtn.href = '#pricing';
+        pBtn.href = pricingHref;
         pBtn.className = 'btn primary big';
         pBtn.textContent = 'See plans';
         var lBtn = document.createElement('button');
@@ -196,57 +208,4 @@
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
-
-  // Interactive embedded Bricksmith desktop preview controls
-  var demoFrame = document.getElementById('demo-frame');
-  var demoTabs = document.querySelectorAll('[data-demo-jump]');
-  var demoResetBtn = document.getElementById('demo-reset-btn');
-  var demoStarted = false;
-  var demoLoaded = false;
-
-  function postDemo(msg) {
-    if (!demoFrame || !demoFrame.contentWindow) return;
-    try { demoFrame.contentWindow.postMessage(msg, window.location.origin); } catch (e) {}
-  }
-
-  if (demoFrame) {
-    demoFrame.addEventListener('load', function () {
-      demoLoaded = true;
-      if (demoStarted) postDemo({ type: 'bs-demo-start-build' });
-    });
-
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-          if (entries[i].isIntersecting && !demoStarted) {
-            demoStarted = true;
-            if (demoLoaded) postDemo({ type: 'bs-demo-start-build' });
-            io.disconnect();
-            break;
-          }
-        }
-      }, { threshold: 0.25 });
-      io.observe(demoFrame);
-    }
-  }
-
-  for (var t = 0; t < demoTabs.length; t++) {
-    (function (btn) {
-      btn.addEventListener('click', function () {
-        for (var j = 0; j < demoTabs.length; j++) demoTabs[j].classList.remove('active');
-        btn.classList.add('active');
-        demoStarted = true;
-        postDemo({ type: 'bs-demo-jump', target: btn.getAttribute('data-demo-jump') });
-      });
-    })(demoTabs[t]);
-  }
-
-  if (demoResetBtn) {
-    demoResetBtn.addEventListener('click', function () {
-      for (var j = 0; j < demoTabs.length; j++) {
-        demoTabs[j].classList.toggle('active', demoTabs[j].getAttribute('data-demo-jump') === 'build');
-      }
-      postDemo({ type: 'bs-demo-reset' });
-    });
-  }
 })();

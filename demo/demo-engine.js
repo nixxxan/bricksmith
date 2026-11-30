@@ -958,7 +958,7 @@ bpy.ops.export_scene.fbx(filepath="assets/magma_press.fbx", use_selection=False)
         emit('bs:event', { pid: null, type: 'toast', text: 'Preview mode stays signed in so you can explore every screen freely.' });
         return invoke('account:state');
       case 'account:open-site':
-        window.open('../index.html#pricing', '_blank');
+        window.open('../pricing.html', '_blank');
         return true;
       case 'update:state':
       case 'update:check':
