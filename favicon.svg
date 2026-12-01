@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#1E1B18"/>
+  <!-- drop shadows -->
+  <rect x="20" y="20" width="9" height="6" fill="#0f0d0b"/>
+  <rect x="41" y="20" width="9" height="6" fill="#0f0d0b"/>
+  <rect x="14" y="26" width="42" height="26" fill="#0f0d0b"/>
+  <!-- studs -->
+  <rect x="17" y="17" width="9" height="6" fill="#ff6a13" stroke="#0f0d0b" stroke-width="2.4"/>
+  <rect x="38" y="17" width="9" height="6" fill="#ff6a13" stroke="#0f0d0b" stroke-width="2.4"/>
+  <!-- brick body -->
+  <rect x="11" y="23" width="42" height="26" fill="#ff6a13" stroke="#0f0d0b" stroke-width="2.4"/>
+  <!-- highlight strip -->
+  <rect x="12.2" y="24.2" width="39.6" height="4" fill="#ff8a3d"/>
+</svg>
