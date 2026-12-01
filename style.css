@@ -335,3 +335,21 @@ a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visibl
 .price-sub { font: 600 12px var(--mono); color: var(--muted); margin-top: 6px; min-height: 18px; line-height: 1.35; }
 .price-sub.yearly { color: var(--ok); }
 .mini-price-sub { font: 600 11px var(--mono); color: var(--ok); margin: -4px 0 4px; line-height: 1.35; }
+
+/* Homepage AEO sections: section lead, comparison table, FAQ grid */
+.section-lead { font-size: 17px; color: #d8cfbf; margin: -14px 0 26px; max-width: 56em; line-height: 1.6; }
+.compare-wrap { overflow-x: auto; border: 2px solid var(--edge); box-shadow: var(--shadow); background: var(--panel); }
+.compare { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 15px; }
+.compare th, .compare td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+.compare thead th { font: 700 13px var(--mono); text-transform: uppercase; letter-spacing: .7px; color: var(--muted); background: #161411; border-bottom: 2px solid var(--edge); }
+.compare thead th.col-bs { color: var(--accent); }
+.compare tbody tr:last-child td { border-bottom: 0; }
+.compare td:first-child { font-weight: 700; color: var(--ink); }
+.compare td.col-bs { color: #f4eee1; font-weight: 600; background: rgba(255, 106, 19, .06); }
+.compare td:not(:first-child):not(.col-bs) { color: #bfb6a6; }
+.faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.faq-card h3 { font-size: 19px; color: var(--ink); }
+.faq-card p { color: #cfc6b6; margin-top: 10px; font-size: 15px; line-height: 1.6; }
+@media (max-width: 820px) {
+  .faq-grid { grid-template-columns: 1fr; }
+}

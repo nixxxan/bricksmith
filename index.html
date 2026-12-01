@@ -21,7 +21,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon.png?v=2">
 <link rel="apple-touch-icon" href="/img/icon.png?v=2">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 <script type="application/ld+json">
 [
   {
@@ -30,6 +30,14 @@
     "name": "Bricksmith",
     "alternateName": ["Bricksmith AI", "Bricksmith Roblox Game Builder", "Bricksmith Dev"],
     "url": "https://bricksmith.dev/"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Bricksmith — AI Roblox Game Builder for Roblox Studio",
+    "url": "https://bricksmith.dev/",
+    "datePublished": "2026-11-22",
+    "dateModified": "2026-12-02"
   },
   {
     "@context": "https://schema.org",
@@ -48,6 +56,8 @@
     "operatingSystem": "Windows, macOS",
     "url": "https://bricksmith.dev/",
     "image": "https://bricksmith.dev/img/build.jpg",
+    "datePublished": "2026-11-22",
+    "dateModified": "2026-12-02",
     "description": "AI Roblox game builder that puts a team of specialist AI agents straight into Roblox Studio to design, script, 3D model, playtest, and launch Roblox games.",
     "offers": {
       "@type": "AggregateOffer",
@@ -56,6 +66,37 @@
       "highPrice": "29.99",
       "offerCount": "5"
     }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is Bricksmith?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Bricksmith is a desktop AI Roblox game builder for Windows and Mac. Instead of pasting code snippets from a chatbot, it runs a crew of specialist AI agents connected directly to Roblox Studio via MCP to design, script in Luau, build UI, model 3D props in Blender, and playtest your game." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Bricksmith free to use?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Bricksmith includes a Free forever plan for 1 game project with Roblox Studio building and Blender 3D modeling included when you connect your own AI API key or subscription (Claude, ChatGPT, Google One, or OpenRouter). Paid plans with Bricksmith AI included start at $4.99 per month." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Bricksmith work directly inside Roblox Studio?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Bricksmith connects directly to your local Roblox Studio through Studio's MCP server so agents can create scripts, UI, terrain, lighting, and assets in a dedicated place file while checking syntax and streaming every change live." }
+      },
+      {
+        "@type": "Question",
+        "name": "What AI models can I use with Bricksmith?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Paid plans include hosted Bricksmith AI powered by Claude Haiku, Sonnet, or Opus depending on your tier. On any plan—including Free—you can also connect your own Claude, ChatGPT, Google One (Gemini), or OpenRouter API keys stored locally on your computer." }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I own the Roblox games I build with Bricksmith?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. You retain full ownership of all game designs, Luau scripts, UI, 3D models, and Roblox place files created on your computer with Bricksmith. Your local project files stay on your machine, and you can publish or monetize them on Roblox however you choose." }
+      }
+    ]
   }
 ]
 </script>
@@ -103,6 +144,9 @@
   </section>
 
   <section class="block home-hub">
+    <div class="tag">Explore Bricksmith</div>
+    <h2>How Bricksmith builds complete Roblox games</h2>
+    <p class="section-lead">Bricksmith turns a single game idea into a playable Roblox Studio project using eight specialist AI agents. You brainstorm your concept, approve a written blueprint and task plan, and watch the crew write Luau scripts, assemble UI, model 3D props in Blender, and playtest every milestone live.</p>
     <div class="grid">
       <a class="card hub-card" href="demo.html">
         <div class="tag">Interactive sandbox</div>
@@ -122,6 +166,84 @@
         <p>Start free with your own AI key (includes Roblox Studio + Blender), or pick Starter, Creator, Pro, or Studio with Bricksmith AI included.</p>
         <span class="hub-link">See plans &amp; FAQ →</span>
       </a>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="tag">Comparison</div>
+    <h2>How Bricksmith compares to other AI Roblox tools</h2>
+    <p class="section-lead">Unlike copy-paste AI chatbots or single-prompt Studio assistants, Bricksmith orchestrates a full multi-agent pipeline directly inside Roblox Studio. Each specialist handles one job—architecture, gameplay scripting, UI, Blender 3D assets, or playtesting—so complex games stay structured and actually run without manual assembly.</p>
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th class="col-bs">Bricksmith</th>
+            <th>Generic AI Chat (ChatGPT / Claude)</th>
+            <th>Roblox Studio Assistant</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Edits Roblox Studio directly (MCP)</td>
+            <td class="col-bs">Yes — scripts, UI, terrain &amp; lighting</td>
+            <td>No — manual copy &amp; paste</td>
+            <td>Limited single-step edits</td>
+          </tr>
+          <tr>
+            <td>Multi-agent game build crew</td>
+            <td class="col-bs">Yes — 8 specialist agents + blueprint</td>
+            <td>No — single chat context</td>
+            <td>No — single assistant</td>
+          </tr>
+          <tr>
+            <td>Custom 3D props via Blender</td>
+            <td class="col-bs">Yes — included on all plans</td>
+            <td>No</td>
+            <td>Basic mesh generation only</td>
+          </tr>
+          <tr>
+            <td>Automated playtesting &amp; auto-fix</td>
+            <td class="col-bs">Yes — plays core loop &amp; repairs bugs</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Bring your own AI or hosted plan</td>
+            <td class="col-bs">Both — Free BYOK or plans from $4.99/mo</td>
+            <td>Separate AI subscription</td>
+            <td>Roblox built-in only</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="tag">Quick answers</div>
+    <h2>Frequently asked questions about Bricksmith</h2>
+    <p class="section-lead">Bricksmith runs on Windows 10/11 and macOS alongside Roblox Studio, with both a Free bring-your-own-AI tier and hosted Bricksmith AI plans starting at $4.99 per month. Here are the most common questions Roblox creators ask before downloading the app.</p>
+    <div class="faq-grid">
+      <article class="card faq-card">
+        <h3>What is Bricksmith?</h3>
+        <p>Bricksmith is a desktop AI Roblox game builder for Windows and Mac. Instead of pasting code snippets from a chatbot, it runs a crew of specialist AI agents connected directly to Roblox Studio via MCP to design, script in Luau, build UI, model 3D props in Blender, and playtest your game.</p>
+      </article>
+      <article class="card faq-card">
+        <h3>Is Bricksmith free to use?</h3>
+        <p>Yes. Bricksmith includes a Free forever plan for 1 game project with Roblox Studio building and Blender 3D modeling included when you connect your own AI API key or subscription (Claude, ChatGPT, Google One, or OpenRouter). Paid plans with Bricksmith AI included start at $4.99 per month.</p>
+      </article>
+      <article class="card faq-card">
+        <h3>Does Bricksmith work directly inside Roblox Studio?</h3>
+        <p>Yes. Bricksmith connects directly to your local Roblox Studio through Studio's MCP server so agents can create scripts, UI, terrain, lighting, and assets in a dedicated place file while checking syntax and streaming every change live.</p>
+      </article>
+      <article class="card faq-card">
+        <h3>What AI models can I use with Bricksmith?</h3>
+        <p>Paid plans include hosted Bricksmith AI powered by Claude Haiku, Sonnet, or Opus depending on your tier. On any plan—including Free—you can also connect your own Claude, ChatGPT, Google One (Gemini), or OpenRouter API keys stored locally on your computer.</p>
+      </article>
+      <article class="card faq-card">
+        <h3>Do I own the Roblox games I build with Bricksmith?</h3>
+        <p>Yes. You retain full ownership of all game designs, Luau scripts, UI, 3D models, and Roblox place files created on your computer with Bricksmith. Your local project files stay on your machine, and you can publish or monetize them on Roblox however you choose.</p>
+      </article>
     </div>
   </section>
 
