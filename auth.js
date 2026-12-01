@@ -287,7 +287,7 @@
       var signupBtn = document.createElement('button');
       signupBtn.type = 'button';
       signupBtn.className = 'btn primary small';
-      signupBtn.textContent = 'Create account';
+      signupBtn.textContent = 'Try Free';
       signupBtn.addEventListener('click', function () {
         if (opts.onSignupClick) opts.onSignupClick();
         else openAuthModal('signup');

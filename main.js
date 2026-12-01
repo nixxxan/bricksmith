@@ -83,7 +83,7 @@
         heroAccountBtn.href = 'account.html';
         heroAccountBtn.onclick = null;
       } else {
-        heroAccountBtn.textContent = 'Create free account';
+        heroAccountBtn.textContent = 'Try Free';
         heroAccountBtn.href = 'account.html?mode=signup';
         heroAccountBtn.onclick = function (e) {
           if (!Auth) return;
