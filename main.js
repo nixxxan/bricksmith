@@ -43,7 +43,7 @@
       var subEl = card.querySelector('.price-sub');
       if (amtEl) amtEl.textContent = isYear ? pm.yearlyAmt : pm.monthlyAmt;
       if (oldEl) {
-        oldEl.textContent = pm.monthlyAmt;
+        oldEl.textContent = 'Normally ' + pm.monthlyAmt + '/mo';
         oldEl.hidden = !isYear;
       }
       if (subEl) {
