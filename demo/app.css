@@ -70,9 +70,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ---------- sidebar ---------- */
 .side { background: var(--bg-deep); border-right: 2px solid var(--edge); display: flex; flex-direction: column; min-height: 0; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 2px solid var(--edge); }
-.brick { width: 30px; height: 22px; background: var(--accent); border: 2px solid var(--edge); box-shadow: var(--shadow-sm); position: relative; flex: none; }
-.brick::before, .brick::after { content: ''; position: absolute; top: -7px; width: 9px; height: 5px; background: var(--accent); border: 2px solid var(--edge); border-bottom: 0; }
-.brick::before { left: 3px; } .brick::after { right: 3px; }
+.brick { width: 32px; height: 20px; background: var(--accent); border: 2px solid var(--edge); box-shadow: inset 0 3px 0 rgba(255,255,255,.24), 2px 2px 0 var(--edge); position: relative; flex: none; margin-top: 4px; }
+.brick::before, .brick::after { content: ''; position: absolute; top: -6px; width: 7px; height: 4px; background: var(--accent); border: 2px solid var(--edge); border-bottom: 0; box-shadow: 2px 0 0 var(--edge); }
+.brick::before { left: 4px; } .brick::after { right: 4px; }
 .brand-name { font-family: var(--display); font-size: 19px; letter-spacing: 0.5px; }
 .brand-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
 .side-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
@@ -236,9 +236,9 @@ textarea.input { resize: vertical; min-height: 84px; line-height: 1.45; }
 .toast.err { border-left-color: var(--bad); }
 
 .empty { text-align: center; padding: 70px 20px; }
-.empty .brick { width: 64px; height: 44px; margin: 0 auto 22px; }
-.empty .brick::before, .empty .brick::after { width: 18px; height: 10px; top: -12px; }
-.empty .brick::before { left: 8px; } .empty .brick::after { right: 8px; }
+.empty .brick { width: 68px; height: 42px; margin: 0 auto 22px; border-width: 3px; box-shadow: inset 0 6px 0 rgba(255,255,255,.24), 4px 4px 0 var(--edge); }
+.empty .brick::before, .empty .brick::after { width: 15px; height: 9px; top: -12px; border-width: 3px; box-shadow: 3px 0 0 var(--edge); }
+.empty .brick::before { left: 9px; } .empty .brick::after { right: 9px; }
 
 .busy { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg-deep); border: 2px solid var(--edge); margin: 12px 0; }
 .busy .hazard { width: 120px; }
