@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Bricksmith</title>
+<meta name="description" content="Privacy Policy for Bricksmith: what data we collect, how your API keys and projects stay local, and how to delete your account.">
+<link rel="canonical" href="https://bricksmith.dev/privacy.html">
+<meta property="og:site_name" content="Bricksmith">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bricksmith.dev/privacy.html">
+<meta property="og:title" content="Privacy Policy — Bricksmith">
+<meta property="og:description" content="Privacy Policy for Bricksmith: what data we collect, how your API keys and projects stay local, and how to delete your account.">
+<meta name="theme-color" content="#1e1b18">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
+  <nav aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a href="demo.html">Live demo</a>
+    <a href="features.html">Features</a>
+    <a href="pricing.html">Pricing</a>
+  </nav>
+  <div class="header-auth" id="header-auth">
+    <a class="btn small" href="account.html?mode=login">Log in</a>
+    <a class="btn primary small" href="account.html?mode=signup">Create account</a>
+  </div>
+</header>
+
+<main>
+  <section class="block page-first">
+    <div class="tag">Legal · Effective December 2026</div>
+    <h1>Privacy Policy</h1>
+    <p class="lead">How Bricksmith handles your account information, billing details, API keys, and Roblox project files.</p>
+
+    <div class="card" style="margin-top:28px;max-width:860px;line-height:1.7">
+      <h3>1. Information We Collect</h3>
+      <ul>
+        <li><strong>Account details:</strong> When you create an account, we store your email address, username, optional profile details (such as Roblox username and saved game ideas), and a salted PBKDF2 hash of your password. We never store plaintext passwords.</li>
+        <li><strong>Billing &amp; subscription status:</strong> Payments are processed by <strong>Stripe</strong>. Bricksmith stores your Stripe customer/subscription ID, active plan, and licence status, but <strong>never sees or stores your full card number</strong>.</li>
+        <li><strong>Security &amp; anti-abuse signals:</strong> To prevent spam, brute-force logins, and multi-account abuse, we process one-way cryptographic hashes of IP addresses, canonicalized email addresses, and device identifiers.</li>
+        <li><strong>Website analytics:</strong> We use privacy-focused Cloudflare Web Analytics (no cross-site advertising cookies) to understand overall site traffic and performance.</li>
+      </ul>
+
+      <h3>2. What Stays Local on Your Computer</h3>
+      <ul>
+        <li><strong>Your API keys:</strong> When you bring your own AI API key (Anthropic, OpenAI, Gemini, OpenRouter), it is stored locally on your computer and never sent to Bricksmith's servers.</li>
+        <li><strong>Your Roblox place files &amp; local projects:</strong> Your Roblox Studio files, scripts, and Blender models remain on your machine.</li>
+      </ul>
+
+      <h3>3. Hosted Bricksmith AI Requests</h3>
+      <p>If you use a paid plan with Bricksmith AI included, prompts and responses pass through our Cloudflare Worker proxy to our upstream AI provider (Anthropic) so we can authenticate your licence and meter monthly allowance usage. We meter token usage counts and do not sell your prompts or game code.</p>
+
+      <h3>4. How We Use Information</h3>
+      <p>We use your data only to:</p>
+      <ul>
+        <li>Authenticate your account and sync your subscription/licence status to the desktop app.</li>
+        <li>Process payments, renewals, and cancellations through Stripe.</li>
+        <li>Enforce rate limits and prevent fraud or abuse.</li>
+        <li>Respond to support requests you send to <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a>.</li>
+      </ul>
+      <p>We do <strong>not</strong> sell your personal information to third parties or run third-party ad trackers.</p>
+
+      <h3>5. Service Providers</h3>
+      <p>We rely on trusted infrastructure providers to operate Bricksmith: <strong>Cloudflare</strong> (website hosting, edge APIs, database storage, and analytics), <strong>Stripe</strong> (payment processing), and <strong>Anthropic</strong> (upstream AI inference for paid Bricksmith AI plans).</p>
+
+      <h3>6. Data Retention &amp; Account Deletion</h3>
+      <p>You can permanently delete your account at any time from your <a href="account.html">Account</a> page (or by emailing <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a>). Deleting your account removes your profile, sessions, and saved ideas; minimal billing records or anti-abuse hashes may be retained where required for accounting, legal compliance, or fraud prevention.</p>
+
+      <h3>7. Children's Privacy</h3>
+      <p>Bricksmith is not directed to children under 13 (or the minimum age required in your country without parental consent). If you believe a child has provided personal information without consent, email <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a> and we will promptly delete it.</p>
+
+      <h3>8. Changes &amp; Contact</h3>
+      <p>We may update this Privacy Policy as Bricksmith evolves. For privacy questions or data requests, contact <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
+  <p class="fine">Bricksmith is not affiliated with or endorsed by Roblox Corporation. Roblox and Roblox Studio are trademarks of Roblox Corporation. Blender is a trademark of the Blender Foundation.</p>
+  <p class="fine">© <span data-year></span> Bricksmith · <a href="index.html">Home</a> · <a href="demo.html">Live demo</a> · <a href="features.html">Features</a> · <a href="pricing.html">Pricing</a> · <a href="account.html">Account</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></p>
+</footer>
+
+<script src="config.js?v=5"></script>
+<script src="auth.js?v=6"></script>
+<script src="main.js?v=10"></script>
+</body>
+</html>

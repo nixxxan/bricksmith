@@ -3,11 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Interactive App Preview — Bricksmith</title>
-  <meta name="description" content="Try an interactive browser preview of the Bricksmith desktop app: brainstorm a Roblox game, review blueprints, watch AI agents build live, playtest, and launch." />
+  <title>Live Demo — Bricksmith AI Roblox Game Builder</title>
+  <meta name="description" content="Try Bricksmith in your browser: brainstorm a Roblox game, inspect blueprints, and watch AI agents build Luau scripts and UI live." />
   <link rel="canonical" href="https://bricksmith.dev/demo.html" />
+  <meta property="og:site_name" content="Bricksmith" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bricksmith.dev/demo.html" />
+  <meta property="og:title" content="Live Demo — Bricksmith AI Roblox Game Builder" />
+  <meta property="og:description" content="Try Bricksmith in your browser: brainstorm a Roblox game, inspect blueprints, and watch AI agents build live." />
+  <meta property="og:image" content="https://bricksmith.dev/img/build.jpg" />
   <meta name="theme-color" content="#1e1b18" />
-  <link rel="icon" href="img/icon.png" />
+  <link rel="icon" type="image/png" href="img/icon.png" />
+  <link rel="apple-touch-icon" href="img/icon.png" />
   <link rel="stylesheet" href="demo/app.css?v=1" />
 </head>
 <body>
@@ -34,31 +41,7 @@
 
   <div id="app"></div>
 
-  <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var bar = document.getElementById('demo-bar');
-      if (params.get('embed') === '1' && bar) {
-        bar.hidden = true;
-      }
-      var jumps = document.querySelectorAll('[data-jump]');
-      for (var i = 0; i < jumps.length; i++) {
-        (function (btn) {
-          btn.addEventListener('click', function () {
-            for (var j = 0; j < jumps.length; j++) jumps[j].classList.remove('on');
-            btn.classList.add('on');
-            if (window.__bsDemoNav) window.__bsDemoNav(btn.getAttribute('data-jump'));
-          });
-        })(jumps[i]);
-      }
-      var resetBtn = document.getElementById('demo-reset');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          if (window.__bsDemo) window.__bsDemo.reset();
-        });
-      }
-    })();
-  </script>
+  <script src="demo/demo-bar.js?v=1"></script>
   <script src="demo/demo-engine.js?v=1"></script>
   <script type="module" src="demo/app.js?v=1"></script>
 </body>
