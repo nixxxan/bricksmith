@@ -8,7 +8,7 @@
 <meta name="description" content="Manage your Bricksmith builder account, saved Roblox game ideas, plan reservation, and Bricksmith AI licence key.">
 <meta name="theme-color" content="#1e1b18">
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -288,6 +288,12 @@
         </div>
         <p class="muted panel-desc" id="plan-section-desc">You are currently on a <strong id="plan-current-name">Free account</strong>.</p>
         <div id="plan-reserve-status" class="plan-pill-note" hidden></div>
+        <div class="billing-toggle-wrap left">
+          <div class="billing-toggle" id="acc-billing-toggle" role="group" aria-label="Billing interval">
+            <button type="button" class="bill-btn active" data-interval="month" aria-pressed="true">Monthly</button>
+            <button type="button" class="bill-btn" data-interval="year" aria-pressed="false">Yearly <span class="save-badge">Save 20%</span></button>
+          </div>
+        </div>
         <div class="mini-plans" id="mini-plans"></div>
       </div>
 
@@ -376,7 +382,7 @@
 </footer>
 
 <script src="config.js?v=7"></script>
-<script src="auth.js?v=7"></script>
-<script src="account.js?v=8"></script>
+<script src="auth.js?v=8"></script>
+<script src="account.js?v=9"></script>
 </body>
 </html>

@@ -32,10 +32,10 @@
   ];
 
   var PLAN_META = {
-    starter: { name: 'Starter', price: '$4.99/mo', ai: 'Claude Haiku included · up to 2 games' },
-    creator: { name: 'Creator', price: '$9.99/mo', ai: 'Claude Sonnet builds · 2.25x monthly AI' },
-    pro: { name: 'Pro', price: '$14.99/mo', ai: 'Claude Opus planning + Sonnet build · 3.5x monthly AI' },
-    studio: { name: 'Studio', price: '$29.99/mo', ai: 'Claude Opus everywhere · 7.5x monthly AI' },
+    starter: { name: 'Starter', price: '$4.99/mo', monthlyAmt: '$4.99', yearlyAmt: '$3.99', yearlyTotal: '$47.99/yr', yearlySave: 'Save $11.89/yr', ai: 'Claude Haiku included · up to 2 games' },
+    creator: { name: 'Creator', price: '$9.99/mo', monthlyAmt: '$9.99', yearlyAmt: '$7.99', yearlyTotal: '$95.99/yr', yearlySave: 'Save $23.89/yr', ai: 'Claude Sonnet builds · 2.25x monthly AI' },
+    pro: { name: 'Pro', price: '$14.99/mo', monthlyAmt: '$14.99', yearlyAmt: '$11.99', yearlyTotal: '$143.99/yr', yearlySave: 'Save $35.89/yr', ai: 'Claude Opus planning + Sonnet build · 3.5x monthly AI' },
+    studio: { name: 'Studio', price: '$29.99/mo', monthlyAmt: '$29.99', yearlyAmt: '$23.99', yearlyTotal: '$287.99/yr', yearlySave: 'Save $71.89/yr', ai: 'Claude Opus everywhere · 7.5x monthly AI' },
   };
 
   function getApiBase() {
@@ -198,8 +198,9 @@
     return apiRequest('DELETE', '/api/projects/' + encodeURIComponent(id));
   }
 
-  function startCheckout(plan) {
-    return apiRequest('POST', '/api/create-checkout-session', { plan: plan }).then(function (data) {
+  function startCheckout(plan, interval) {
+    var body = { plan: plan, interval: interval === 'year' ? 'year' : 'month' };
+    return apiRequest('POST', '/api/create-checkout-session', body).then(function (data) {
       if (!data || !data.url) throw new Error('Could not start Stripe checkout.');
       window.location.href = data.url;
       return data;

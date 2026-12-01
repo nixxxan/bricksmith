@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://bricksmith.dev/img/build.jpg">
 <meta name="theme-color" content="#1e1b18">
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
   <section id="pricing" class="block page-first">
     <div class="tag">Pricing</div>
     <h1>Start free, or pick a plan <span class="hl">with AI included.</span></h1>
-    <p class="lead">Start on the Free plan using your own AI API key or subscription — including Roblox Studio building and Blender 3D models. Or pick a paid plan for Bricksmith AI included, more games, automated playtesting, launch kit, and live analytics. Prices in US dollars, billed monthly.</p>
+    <p class="lead">Start on the Free plan using your own AI API key or subscription — including Roblox Studio building and Blender 3D models. Or pick a paid plan for Bricksmith AI included, more games, automated playtesting, launch kit, and live analytics. Prices in US dollars; switch to yearly billing to save 20%.</p>
 
     <article class="free-tier-card">
       <div class="free-tier-left">
@@ -90,10 +90,18 @@
       </div>
     </article>
 
-    <div class="plans" style="margin-top:26px">
-      <article class="plan">
+    <div class="billing-toggle-wrap">
+      <div class="billing-toggle" id="billing-toggle" role="group" aria-label="Billing interval">
+        <button type="button" class="bill-btn active" data-interval="month" aria-pressed="true">Monthly</button>
+        <button type="button" class="bill-btn" data-interval="year" aria-pressed="false">Yearly <span class="save-badge">Save 20%</span></button>
+      </div>
+    </div>
+
+    <div class="plans" style="margin-top:20px">
+      <article class="plan" data-plan="starter">
         <h3>Starter</h3>
-        <div class="price"><span class="amt">$4.99</span><span class="per">/ month</span></div>
+        <div class="price"><span class="price-old" hidden>$4.99</span><span class="amt">$4.99</span><span class="per">/ month</span></div>
+        <div class="price-sub">Billed monthly</div>
         <p class="muted plan-tag">Try it with Bricksmith AI included.</p>
         <a class="btn wide" href="#pricing" data-buy="starter">Choose Starter</a>
         <p class="incl">Everything in Free, plus:</p>
@@ -105,9 +113,10 @@
           <li>Or connect your own AI plan any time</li>
         </ul>
       </article>
-      <article class="plan featured">
+      <article class="plan featured" data-plan="creator">
         <div class="badge">Most popular</div><h3>Creator</h3>
-        <div class="price"><span class="amt">$9.99</span><span class="per">/ month</span></div>
+        <div class="price"><span class="price-old" hidden>$9.99</span><span class="amt">$9.99</span><span class="per">/ month</span></div>
+        <div class="price-sub">Billed monthly</div>
         <p class="muted plan-tag">For your first real release.</p>
         <a class="btn primary wide" href="#pricing" data-buy="creator">Choose Creator</a>
         <p class="incl">Everything in Starter, plus:</p>
@@ -120,9 +129,10 @@
           <li>Remote control from your phone on the same Wi-Fi</li>
         </ul>
       </article>
-      <article class="plan">
+      <article class="plan" data-plan="pro">
         <h3>Pro</h3>
-        <div class="price"><span class="amt">$14.99</span><span class="per">/ month</span></div>
+        <div class="price"><span class="price-old" hidden>$14.99</span><span class="amt">$14.99</span><span class="per">/ month</span></div>
+        <div class="price-sub">Billed monthly</div>
         <p class="muted plan-tag">Ship it and grow it.</p>
         <a class="btn wide" href="#pricing" data-buy="pro">Choose Pro</a>
         <p class="incl">Everything in Creator, plus:</p>
@@ -135,9 +145,10 @@
           <li>Bricksmith Shorts story video studio</li>
         </ul>
       </article>
-      <article class="plan">
+      <article class="plan" data-plan="studio">
         <h3>Studio</h3>
-        <div class="price"><span class="amt">$29.99</span><span class="per">/ month</span></div>
+        <div class="price"><span class="price-old" hidden>$29.99</span><span class="amt">$29.99</span><span class="per">/ month</span></div>
+        <div class="price-sub">Billed monthly</div>
         <p class="muted plan-tag">For serious creators and small teams.</p>
         <a class="btn wide" href="#pricing" data-buy="studio">Choose Studio</a>
         <p class="incl">Everything in Pro, plus:</p>
@@ -188,7 +199,7 @@
 </footer>
 
 <script src="config.js?v=5"></script>
-<script src="auth.js?v=5"></script>
-<script src="main.js?v=8"></script>
+<script src="auth.js?v=6"></script>
+<script src="main.js?v=9"></script>
 </body>
 </html>

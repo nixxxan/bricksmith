@@ -21,6 +21,48 @@
   var ctaDesc = document.getElementById('cta-desc');
   var ctaActions = document.getElementById('cta-actions');
   var buttons = document.querySelectorAll('[data-buy]');
+  var billingInterval = 'month';
+
+  function updatePlanPrices() {
+    var isYear = billingInterval === 'year';
+    var toggleBtns = document.querySelectorAll('#billing-toggle .bill-btn');
+    for (var t = 0; t < toggleBtns.length; t++) {
+      var active = toggleBtns[t].getAttribute('data-interval') === billingInterval;
+      toggleBtns[t].classList.toggle('active', active);
+      toggleBtns[t].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    if (!Auth || !Auth.PLAN_META) return;
+    var cards = document.querySelectorAll('.plan[data-plan]');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var id = card.getAttribute('data-plan');
+      var pm = Auth.PLAN_META[id];
+      if (!pm) continue;
+      var amtEl = card.querySelector('.amt');
+      var oldEl = card.querySelector('.price-old');
+      var subEl = card.querySelector('.price-sub');
+      if (amtEl) amtEl.textContent = isYear ? pm.yearlyAmt : pm.monthlyAmt;
+      if (oldEl) {
+        oldEl.textContent = pm.monthlyAmt;
+        oldEl.hidden = !isYear;
+      }
+      if (subEl) {
+        subEl.textContent = isYear ? ('Billed ' + pm.yearlyTotal + ' · ' + pm.yearlySave) : 'Billed monthly';
+        subEl.classList.toggle('yearly', isYear);
+      }
+    }
+  }
+
+  var toggleWrap = document.getElementById('billing-toggle');
+  if (toggleWrap) {
+    toggleWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-interval]');
+      if (!btn) return;
+      billingInterval = btn.getAttribute('data-interval') === 'year' ? 'year' : 'month';
+      updatePlanPrices();
+    });
+    updatePlanPrices();
+  }
 
   function refreshUI() {
     var user = Auth && Auth.getToken() ? Auth.getCachedUser() : null;
@@ -159,7 +201,7 @@
             var go = function () {
               var prevText = b.textContent;
               b.textContent = 'Opening checkout…';
-              Auth.startCheckout(planId).catch(function (err) {
+              Auth.startCheckout(planId, billingInterval).catch(function (err) {
                 b.textContent = prevText;
                 Auth.toast(err.message || 'Could not start checkout.', 'error');
               });

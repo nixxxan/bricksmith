@@ -13,6 +13,7 @@
   var projectsCache = [];
   var activeFilter = 'all';
   var gateMode = 'signup';
+  var billingInterval = 'month';
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
@@ -306,9 +307,26 @@
 
   // --- Mini Plans (Reservation / Upgrade) ---
 
+  var accBillingToggle = document.getElementById('acc-billing-toggle');
+  if (accBillingToggle) {
+    accBillingToggle.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-interval]');
+      if (!btn) return;
+      billingInterval = btn.getAttribute('data-interval') === 'year' ? 'year' : 'month';
+      var btns = accBillingToggle.querySelectorAll('.bill-btn');
+      for (var i = 0; i < btns.length; i++) {
+        var active = btns[i].getAttribute('data-interval') === billingInterval;
+        btns[i].classList.toggle('active', active);
+        btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      renderMiniPlans();
+    });
+  }
+
   function renderMiniPlans() {
     var wrap = document.getElementById('mini-plans');
     wrap.textContent = '';
+    var isYear = billingInterval === 'year';
     var keys = ['starter', 'creator', 'pro', 'studio'];
     for (var i = 0; i < keys.length; i++) {
       (function (key) {
@@ -322,7 +340,11 @@
         h3.textContent = pm.name;
         var price = document.createElement('div');
         price.className = 'mini-price';
-        price.textContent = pm.price;
+        price.textContent = isYear ? (pm.yearlyAmt + '/mo') : pm.price;
+        var sub = document.createElement('div');
+        sub.className = 'mini-price-sub';
+        sub.textContent = isYear ? (pm.yearlyTotal + ' · ' + pm.yearlySave) : '';
+        sub.hidden = !isYear;
         var ai = document.createElement('p');
         ai.className = 'muted mini-ai';
         ai.textContent = pm.ai;
@@ -336,18 +358,18 @@
           action.className = 'btn primary small wide';
           action.textContent = 'Choose ' + pm.name;
         } else if (cfg.STRIPE_CHECKOUT) {
-          var isActive = currentUser && currentUser.plan === key && currentUser.hasSubscription;
+          var isActiveSub = currentUser && currentUser.plan === key && currentUser.hasSubscription;
           action = document.createElement('button');
           action.type = 'button';
-          action.className = 'btn small wide' + (isActive ? ' reserved' : ' primary');
-          action.textContent = isActive ? 'Current plan ✓' : 'Choose ' + pm.name;
-          action.disabled = isActive;
+          action.className = 'btn small wide' + (isActiveSub ? ' reserved' : ' primary');
+          action.textContent = isActiveSub ? 'Current plan ✓' : ('Choose ' + pm.name + (isYear ? ' (Yearly)' : ''));
+          action.disabled = isActiveSub;
           action.addEventListener('click', function () {
             action.disabled = true;
             action.textContent = 'Opening checkout…';
-            Auth.startCheckout(key).catch(function (err) {
+            Auth.startCheckout(key, billingInterval).catch(function (err) {
               action.disabled = false;
-              action.textContent = 'Choose ' + pm.name;
+              action.textContent = 'Choose ' + pm.name + (isYear ? ' (Yearly)' : '');
               Auth.toast(err.message || 'Could not start checkout.', 'error');
             });
           });
@@ -372,6 +394,7 @@
 
         card.appendChild(h3);
         card.appendChild(price);
+        card.appendChild(sub);
         card.appendChild(ai);
         card.appendChild(action);
         wrap.appendChild(card);
