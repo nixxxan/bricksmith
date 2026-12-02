@@ -32,10 +32,10 @@
   ];
 
   var PLAN_META = {
-    starter: { name: 'Starter', price: '$4.99/mo', monthlyAmt: '$4.99', yearlyAmt: '$3.99', yearlyTotal: '$47.99/yr', yearlySave: 'Save $11.89/yr', ai: 'Claude Haiku included · up to 2 games' },
-    creator: { name: 'Creator', price: '$9.99/mo', monthlyAmt: '$9.99', yearlyAmt: '$7.99', yearlyTotal: '$95.99/yr', yearlySave: 'Save $23.89/yr', ai: 'Claude Sonnet builds · 2.25x monthly AI' },
-    pro: { name: 'Pro', price: '$14.99/mo', monthlyAmt: '$14.99', yearlyAmt: '$11.99', yearlyTotal: '$143.99/yr', yearlySave: 'Save $35.89/yr', ai: 'Claude Opus planning + Sonnet build · 3.5x monthly AI' },
-    studio: { name: 'Studio', price: '$29.99/mo', monthlyAmt: '$29.99', yearlyAmt: '$23.99', yearlyTotal: '$287.99/yr', yearlySave: 'Save $71.89/yr', ai: 'Claude Opus everywhere · 7.5x monthly AI' },
+    starter: { name: 'Starter', price: '$4.99/mo', monthlyAmt: '$4.99', yearlyAmt: '$3.99', yearlyTotal: '$47.99/yr', yearlySave: 'Save $11.89/yr', ai: '1x monthly AI · Claude Haiku, or Sonnet for best quality' },
+    creator: { name: 'Creator', price: '$9.99/mo', monthlyAmt: '$9.99', yearlyAmt: '$7.99', yearlyTotal: '$95.99/yr', yearlySave: 'Save $23.89/yr', ai: "2.25x Starter's monthly AI · Sonnet plans, Haiku builds" },
+    pro: { name: 'Pro', price: '$14.99/mo', monthlyAmt: '$14.99', yearlyAmt: '$11.99', yearlyTotal: '$143.99/yr', yearlySave: 'Save $35.89/yr', ai: "3.5x Starter's monthly AI · up to Opus planning" },
+    studio: { name: 'Studio', price: '$29.99/mo', monthlyAmt: '$29.99', yearlyAmt: '$23.99', yearlyTotal: '$287.99/yr', yearlySave: 'Save $71.89/yr', ai: "7.5x Starter's monthly AI · up to Opus everywhere" },
   };
 
   function getApiBase() {
