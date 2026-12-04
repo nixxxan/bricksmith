@@ -24,20 +24,6 @@
   var buttons = document.querySelectorAll('[data-buy]');
   var billingInterval = 'month';
 
-  function setHeroCtaLabel(el, mainText, subText) {
-    var mainSpan = el.querySelector('.btn-shine-label');
-    var subSpan = el.querySelector('.btn-shine-sub');
-    if (mainSpan) {
-      mainSpan.textContent = mainText;
-      if (subSpan) {
-        subSpan.textContent = subText || '';
-        subSpan.hidden = !subText;
-      }
-    } else {
-      el.textContent = mainText;
-    }
-  }
-
   function updatePlanPrices() {
     var isYear = billingInterval === 'year';
     var toggleBtns = document.querySelectorAll('#billing-toggle .bill-btn');
@@ -90,15 +76,15 @@
 
     if (heroAccountBtn) {
       if (user && user.plan && user.plan !== 'free') {
-        setHeroCtaLabel(heroAccountBtn, 'Download Bricksmith', 'Windows & Mac');
+        heroAccountBtn.textContent = 'Download Bricksmith — Windows & Mac';
         heroAccountBtn.href = '#download';
         heroAccountBtn.onclick = null;
       } else if (user) {
-        setHeroCtaLabel(heroAccountBtn, 'Open My Account', 'Download app');
+        heroAccountBtn.textContent = 'Open Account & Downloads';
         heroAccountBtn.href = 'account.html';
         heroAccountBtn.onclick = null;
       } else {
-        setHeroCtaLabel(heroAccountBtn, 'Start Building Free', "It's free!");
+        heroAccountBtn.textContent = 'Download Free — Windows & Mac';
         heroAccountBtn.href = 'account.html?mode=signup';
         heroAccountBtn.onclick = function (e) {
           if (!Auth) return;
@@ -135,8 +121,8 @@
           ? ('Download Bricksmith (' + Auth.PLAN_META[user.plan].name + ' Plan)')
           : 'Download Bricksmith (Free Plan)';
         if (ctaDesc) ctaDesc.textContent = hasPaid
-          ? 'Your subscription is active! Download for Windows or Mac, sign in with your Bricksmith account, and Bricksmith AI syncs automatically.'
-          : 'Signed in on the Free plan! Download for Windows or Mac, sign in inside the app, and connect your own AI key or subscription in Settings (Roblox Studio + Blender included).';
+          ? 'Your subscription is active. Download for Windows or Mac, sign in with your Bricksmith account, and Bricksmith AI syncs automatically.'
+          : 'Signed in on the Free plan. Download for Windows or Mac, sign in inside the app, and connect your own AI key or subscription in Settings.';
         var loadingBtn = document.createElement('a');
         loadingBtn.href = 'account.html';
         loadingBtn.className = 'btn primary big';
@@ -170,18 +156,18 @@
         });
       } else {
         if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith for Windows & Mac';
-        if (ctaDesc) ctaDesc.textContent = 'Create a free Bricksmith account to download the desktop app right away (bring your own AI key + Blender included), or pick a paid plan for Bricksmith AI included.';
+        if (ctaDesc) ctaDesc.textContent = 'Create a free account to download the desktop app with your own AI key and Blender 3D included, or pick a paid plan from $4.99/mo.';
         var sBtn = document.createElement('button');
         sBtn.type = 'button';
         sBtn.className = 'btn primary big';
-        sBtn.textContent = 'Start free & download';
+        sBtn.textContent = 'Download Free — Windows & Mac';
         sBtn.addEventListener('click', function () {
           Auth.openAuthModal('signup', { onSuccess: refreshUI });
         });
         var lBtn = document.createElement('button');
         lBtn.type = 'button';
         lBtn.className = 'btn big';
-        lBtn.textContent = 'Log in to download';
+        lBtn.textContent = 'Log in';
         lBtn.addEventListener('click', function () {
           Auth.openAuthModal('login', { onSuccess: refreshUI });
         });
@@ -276,25 +262,10 @@
   if (y) y.textContent = new Date().getFullYear();
 
   /* =========================================================
-     INTERACTIVE MOTION & VISUAL POLISH
+     WORKSTATION INTERACTIVE CONTROLS
      ========================================================= */
 
-  // 1) Scroll progress bar + sticky header scrolled state
-  var progressBar = document.querySelector('.scroll-progress');
-  var topHeader = document.querySelector('header.top');
-  function onScroll() {
-    var st = window.scrollY || document.documentElement.scrollTop || 0;
-    if (topHeader) topHeader.classList.toggle('scrolled', st > 24);
-    if (progressBar) {
-      var max = (document.documentElement.scrollHeight - window.innerHeight) || 1;
-      var pct = Math.min(100, Math.max(0, (st / max) * 100));
-      progressBar.style.width = pct + '%';
-    }
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // 2) Mobile navigation drawer
+  // 1) Mobile navigation drawer
   var burger = document.getElementById('nav-burger');
   var drawer = document.getElementById('nav-drawer');
   if (burger && drawer) {
@@ -320,13 +291,12 @@
     }
   }
 
-  // 3) Scroll Reveal Observer (progressive enhancement: elements in/above viewport reveal instantly)
+  // 2) Progressive subtle reveal observer (never leaves elements stuck hidden)
   var reveals = document.querySelectorAll('.reveal');
   if (reveals.length && !prefersReduced && ('IntersectionObserver' in window)) {
     var vh = window.innerHeight || 900;
     for (var j = 0; j < reveals.length; j++) {
-      var rect = reveals[j].getBoundingClientRect();
-      if (rect.top < vh + 60) {
+      if (reveals[j].getBoundingClientRect().top < vh + 60) {
         reveals[j].classList.add('is-visible');
       }
     }
@@ -344,162 +314,257 @@
     }
   }
 
-  // 4) Hero Mouse-Parallax for Floating Showcase Tiles
-  var heroStage = document.querySelector('.hero-stage');
-  var heroTiles = document.querySelectorAll('.hero-tile');
-  if (heroStage && heroTiles.length && !prefersReduced) {
-    var targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = 0;
-    function tickParallax() {
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      for (var i = 0; i < heroTiles.length; i++) {
-        var depth = parseFloat(heroTiles[i].getAttribute('data-depth') || '16');
-        heroTiles[i].style.setProperty('--px', (curX * depth).toFixed(2) + 'px');
-        heroTiles[i].style.setProperty('--py', (curY * depth).toFixed(2) + 'px');
+  // 3) Interactive Merged 4-Step Pipeline + 8-Agent Crew Workbench
+  var workbench = document.getElementById('workbench');
+  if (workbench) {
+    var AGENTS = {
+      designer: {
+        phase: '01',
+        name: 'Lead Designer',
+        file: 'docs/DESIGN.md',
+        status: 'Core loop locked',
+        img: 'img/brainstorm.jpg?v=3',
+        alt: 'Bricksmith Brainstorm workspace where the Lead Designer shapes the Lava Works Tycoon game loop',
+        summary: 'Turns a rough pitch or guided interview into a structured game design, upgrade economy, and art direction informed by live Roblox discovery charts.',
+        logs: [
+          { kind: 'cmd', prefix: '01', text: 'read_market_trends(genres=["Tycoon", "Simulation"]) -> 117.2k CCU top benchmark' },
+          { kind: 'code', prefix: '02', text: 'write_file docs/DESIGN.md  // Core loop: Collect lava -> Buy droppers -> Heat shields' },
+          { kind: 'ok', prefix: '✓', text: 'Game design ready — awaiting user click on "Build now" or "Review blueprint"' },
+        ],
+      },
+      architect: {
+        phase: '02',
+        name: 'System Architect',
+        file: 'docs/contracts.md',
+        status: '2 milestones · 4 tasks',
+        img: 'img/blueprint.jpg?v=3',
+        alt: 'Bricksmith Blueprint screen displaying DESIGN.md, art direction swatches, and ordered build milestones',
+        summary: 'Splits DESIGN.md into RemoteEvent contracts, data schemas, and scoped milestones so builder agents never step on each other.',
+        logs: [
+          { kind: 'cmd', prefix: '01', text: 'plan_architecture(source="docs/DESIGN.md", target="Baseplate.rbxl")' },
+          { kind: 'code', prefix: '02', text: 'write_file docs/contracts.md  // M1 Foundations (T1-T2) -> M2 Core loop (T3-T4)' },
+          { kind: 'ok', prefix: '✓', text: 'Blueprint approved — 4 scoped sessions queued (0 unverified edits)' },
+        ],
+      },
+      scripter: {
+        phase: '03',
+        name: 'Gameplay Scripter',
+        file: 'ServerScriptService.Services.PlotService',
+        status: 'Luau syntax ✓ · 0 errors',
+        img: 'img/build.jpg?v=3',
+        alt: 'Bricksmith Live Build screen streaming ServerScriptService.Services.PlotService directly into Roblox Studio',
+        summary: 'Writes server-authoritative Luau modules directly into Roblox Studio via MCP, running syntax checks before any script lands.',
+        logs: [
+          { kind: 'cmd', prefix: 'MCP', text: 'read_file ReplicatedStorage.Shared.Config' },
+          { kind: 'cmd', prefix: 'MCP', text: 'write_script ServerScriptService.Services.PlotService (142 lines)' },
+          { kind: 'code', prefix: 'LUA', text: 'function PlotService:Claim(player) -- binds Owner attribute + dropper loop' },
+          { kind: 'ok', prefix: '✓', text: 'Luau strict check passed · 0 errors, 0 warnings' },
+        ],
+      },
+      ui: {
+        phase: '03',
+        name: 'UI Programmer',
+        file: 'StarterGui.ShopHUD.ShopController',
+        status: 'Desktop + Phone layouts ✓',
+        img: 'img/build.jpg?v=3',
+        alt: 'Bricksmith Live Build screen assembling responsive Roblox Studio HUD and shop UI scripts',
+        summary: 'Builds responsive ScreenGuis, shop panels, and currency counters calibrated for PC, mobile touchscreens, and gamepad navigation.',
+        logs: [
+          { kind: 'cmd', prefix: 'MCP', text: 'create_gui StarterGui.ShopHUD (UIAspectRatioConstraint + SafeArea)' },
+          { kind: 'code', prefix: 'LUA', text: 'write_script StarterGui.ShopHUD.ShopController // binds RemoteFunction.BuyUpgrade' },
+          { kind: 'ok', prefix: '✓', text: 'Verified touch hit-targets >= 44px on 390x844 phone viewport' },
+        ],
+      },
+      world: {
+        phase: '03',
+        name: 'Environment Artist',
+        file: 'Workspace.VolcanoIsland',
+        status: 'Terrain + Lighting synced',
+        img: 'img/build.jpg?v=3',
+        alt: 'Bricksmith building the Volcano Island terrain, lighting, and atmosphere inside Roblox Studio',
+        summary: 'Constructs terrain, plot landmarks, skyboxes, and Atmosphere lighting inside Studio matching the Blueprint art direction palette.',
+        logs: [
+          { kind: 'cmd', prefix: 'MCP', text: 'build_terrain Workspace.VolcanoIsland (Basalt, Slate, Neon lava channels)' },
+          { kind: 'code', prefix: 'MCP', text: 'set_lighting ClockTime=16.5 Brightness=2.4 Atmosphere.Glare=0.35' },
+          { kind: 'ok', prefix: '✓', text: '8 player plots aligned to spawn plaza · Collision groups verified' },
+        ],
+      },
+      blender: {
+        phase: '03',
+        name: 'Blender 3D Artist',
+        file: 'blender/VolcanoForge.blend',
+        status: 'Blender 5.3 Bridge ✓',
+        img: 'img/build.jpg?v=3',
+        alt: 'Bricksmith Blender 5.3 integration modeling custom 3D hero props and importing into Roblox Studio',
+        summary: 'Launches Blender locally for hero props, models clean low-poly geometry with UVs, and imports assets into Roblox at exact stud scale.',
+        logs: [
+          { kind: 'cmd', prefix: '3D', text: 'blender_exec scripts/model_volcano_forge.py --tris-max 3800' },
+          { kind: 'code', prefix: 'MCP', text: 'import_mesh ReplicatedStorage.Assets.VolcanoForge (scale: 12x10x12 studs)' },
+          { kind: 'ok', prefix: '✓', text: 'Mesh imported · Anchored + PrimaryPart pivot set (included on Free plan)' },
+        ],
+      },
+      reviewer: {
+        phase: '03',
+        name: 'Code Reviewer',
+        file: 'review/Milestone2.audit',
+        status: 'Security + Perf pass ✓',
+        img: 'img/build.jpg?v=3',
+        alt: 'Bricksmith Code Reviewer auditing server validation, remote security, and script performance',
+        summary: 'Audits every milestone for exploit-proof server validation, memory leaks, and clean diffs instead of full-file rewrites.',
+        logs: [
+          { kind: 'cmd', prefix: 'AUD', text: 'inspect_remotes ServerScriptService.Services.*' },
+          { kind: 'code', prefix: 'FIX', text: 'patch PlotService.luau:58 // enforce server-side price & cooldown check' },
+          { kind: 'ok', prefix: '✓', text: '0 client-trust vulnerabilities · DataStore retry guard verified' },
+        ],
+      },
+      playtester: {
+        phase: '04',
+        name: 'Playtester & Launch Lead',
+        file: 'qa/CoreLoop + MarketCharts',
+        status: 'Playtest 10s · 0 errors',
+        img: 'img/market.jpg?v=3',
+        alt: 'Bricksmith Market and Launch view with live Roblox discovery charts and game critic scores',
+        summary: 'Walks the live core loop in Studio to auto-fix runtime errors, then runs Launch Kit thumbnails, shop setup, and live Roblox chart scoring.',
+        logs: [
+          { kind: 'cmd', prefix: 'QA', text: 'studio_playtest(duration="10s", actions=["ClaimPlot", "CollectLava", "BuyDropper"])' },
+          { kind: 'code', prefix: 'MKT', text: 'score_game_against_charts() -> Retention hooks 9/10 · Store icons generated' },
+          { kind: 'ok', prefix: '✓', text: 'Playtest passed (0 errors/warnings) · Ready to publish to Roblox' },
+        ],
+      },
+    };
+
+    var PHASE_DEFAULT_AGENT = {
+      '01': 'designer',
+      '02': 'architect',
+      '03': 'scripter',
+      '04': 'playtester',
+    };
+
+    var phaseBtns = workbench.querySelectorAll('[data-wb-phase]');
+    var agentBtns = workbench.querySelectorAll('[data-wb-agent]');
+    var inspAgent = document.getElementById('wb-insp-agent');
+    var inspFile = document.getElementById('wb-insp-file');
+    var inspBadge = document.getElementById('wb-insp-badge');
+    var inspImg = document.getElementById('wb-insp-img');
+    var inspCaption = document.getElementById('wb-insp-caption');
+    var inspTerm = document.getElementById('wb-insp-term');
+
+    function selectAgent(agentId) {
+      var data = AGENTS[agentId];
+      if (!data) return;
+
+      for (var p = 0; p < phaseBtns.length; p++) {
+        var pOn = phaseBtns[p].getAttribute('data-wb-phase') === data.phase;
+        phaseBtns[p].classList.toggle('active', pOn);
+        phaseBtns[p].setAttribute('aria-selected', pOn ? 'true' : 'false');
       }
-      if (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) {
-        rafId = requestAnimationFrame(tickParallax);
-      } else {
-        rafId = 0;
+      for (var a = 0; a < agentBtns.length; a++) {
+        var aOn = agentBtns[a].getAttribute('data-wb-agent') === agentId;
+        agentBtns[a].classList.toggle('active', aOn);
+        agentBtns[a].setAttribute('aria-selected', aOn ? 'true' : 'false');
+      }
+
+      if (inspAgent) inspAgent.textContent = data.name;
+      if (inspFile) inspFile.textContent = data.file;
+      if (inspBadge) inspBadge.textContent = data.status;
+      if (inspImg) {
+        if (inspImg.getAttribute('src') !== data.img) inspImg.setAttribute('src', data.img);
+        inspImg.setAttribute('alt', data.alt);
+      }
+      if (inspCaption) {
+        inspCaption.textContent = '';
+        var strong = document.createElement('strong');
+        strong.textContent = data.name + ': ';
+        inspCaption.appendChild(strong);
+        inspCaption.appendChild(document.createTextNode(data.summary));
+      }
+      if (inspTerm) {
+        inspTerm.textContent = '';
+        for (var i = 0; i < data.logs.length; i++) {
+          var item = data.logs[i];
+          var row = document.createElement('div');
+          row.className = 'wb-term-line ' + item.kind;
+          var pref = document.createElement('span');
+          pref.className = 'wb-term-prefix';
+          pref.textContent = '[' + item.prefix + ']';
+          var txt = document.createElement('span');
+          txt.className = 'wb-term-text';
+          txt.textContent = item.text;
+          row.appendChild(pref);
+          row.appendChild(txt);
+          inspTerm.appendChild(row);
+        }
       }
     }
-    heroStage.addEventListener('mousemove', function (e) {
-      var rect = heroStage.getBoundingClientRect();
-      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      if (!rafId) rafId = requestAnimationFrame(tickParallax);
-    }, { passive: true });
-    heroStage.addEventListener('mouseleave', function () {
-      targetX = 0;
-      targetY = 0;
-      if (!rafId) rafId = requestAnimationFrame(tickParallax);
-    });
+
+    for (var i = 0; i < phaseBtns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var phase = btn.getAttribute('data-wb-phase');
+          selectAgent(PHASE_DEFAULT_AGENT[phase] || 'scripter');
+        });
+      })(phaseBtns[i]);
+    }
+    for (var m = 0; m < agentBtns.length; m++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          selectAgent(btn.getAttribute('data-wb-agent'));
+        });
+      })(agentBtns[m]);
+    }
+
+    selectAgent('scripter');
   }
 
-  // 5) Spotlight Hover Glow Tracker on Cards
-  if (!prefersReduced) {
-    var glowCards = document.querySelectorAll('.card');
-    for (var c = 0; c < glowCards.length; c++) {
-      (function (card) {
-        card.addEventListener('mousemove', function (e) {
-          var rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-          card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-        }, { passive: true });
-      })(glowCards[c]);
-    }
-  }
-
-  // 6) Interactive 3D Perspective Showcase Carousel
-  var carousel = document.getElementById('showcase-carousel');
-  if (carousel) {
-    var slides = carousel.querySelectorAll('.showcase-slide');
-    var dots = carousel.querySelectorAll('.carousel-dot');
-    var prevBtn = carousel.querySelector('[data-carousel-prev]');
-    var nextBtn = carousel.querySelector('[data-carousel-next]');
-    var currentIdx = 0;
-    var autoTimer = null;
-    var total = slides.length;
-
-    function renderCarousel(idx) {
-      currentIdx = (idx + total) % total;
-      var prevIdx = (currentIdx - 1 + total) % total;
-      var nextIdx = (currentIdx + 1) % total;
-      for (var i = 0; i < total; i++) {
-        slides[i].classList.remove('is-active', 'is-prev', 'is-next');
-        if (i === currentIdx) slides[i].classList.add('is-active');
-        else if (i === prevIdx) slides[i].classList.add('is-prev');
-        else if (i === nextIdx) slides[i].classList.add('is-next');
-        slides[i].setAttribute('aria-hidden', i === currentIdx ? 'false' : 'true');
-      }
-      for (var d = 0; d < dots.length; d++) {
-        var on = d === currentIdx;
-        dots[d].classList.toggle('active', on);
-        dots[d].setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-    }
-
-    function startAuto() {
-      if (prefersReduced) return;
-      stopAuto();
-      autoTimer = setInterval(function () { renderCarousel(currentIdx + 1); }, 5500);
-    }
-    function stopAuto() {
-      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', function () { renderCarousel(currentIdx - 1); startAuto(); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { renderCarousel(currentIdx + 1); startAuto(); });
-
-    for (var k = 0; k < dots.length; k++) {
-      (function (idx) {
-        dots[idx].addEventListener('click', function () { renderCarousel(idx); startAuto(); });
-      })(k);
-    }
-    for (var s = 0; s < slides.length; s++) {
-      (function (idx) {
-        slides[idx].addEventListener('click', function (e) {
-          if (e.target.closest('a')) return;
-          if (idx !== currentIdx) {
-            renderCarousel(idx);
-            startAuto();
+  // 4) Engine / Model Configuration Tabs
+  var enginePanel = document.getElementById('engine-panel');
+  if (enginePanel) {
+    var epTabs = enginePanel.querySelectorAll('[data-ep-tab]');
+    var epPanes = enginePanel.querySelectorAll('[data-ep-pane]');
+    for (var eIdx = 0; eIdx < epTabs.length; eIdx++) {
+      (function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-ep-tab');
+          for (var t = 0; t < epTabs.length; t++) {
+            var active = epTabs[t].getAttribute('data-ep-tab') === target;
+            epTabs[t].classList.toggle('active', active);
+            epTabs[t].setAttribute('aria-selected', active ? 'true' : 'false');
+          }
+          for (var p = 0; p < epPanes.length; p++) {
+            epPanes[p].hidden = epPanes[p].getAttribute('data-ep-pane') !== target;
           }
         });
-      })(s);
+      })(epTabs[eIdx]);
     }
-
-    // Touch swipe support
-    var touchStartX = 0;
-    carousel.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
-    }, { passive: true });
-    carousel.addEventListener('touchend', function (e) {
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      var dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 45) {
-        renderCarousel(dx < 0 ? currentIdx + 1 : currentIdx - 1);
-        startAuto();
-      }
-    }, { passive: true });
-
-    carousel.addEventListener('mouseenter', stopAuto);
-    carousel.addEventListener('mouseleave', startAuto);
-
-    renderCarousel(0);
-    startAuto();
   }
 
-  // 7) Live Animated 8-Agent Crew Terminal + Roster Highlight
-  var termLines = document.querySelectorAll('#crew-terminal .term-line');
-  var agentTiles = document.querySelectorAll('[data-agent-idx]');
-  var termStatus = document.getElementById('crew-term-status');
-  if (termLines.length) {
-    var step = 0;
-    var statuses = [
-      'Designer writing DESIGN.md…',
-      'Architect locking contracts & tasks…',
-      'Scripter streaming Luau into Studio MCP…',
-      'Blender Artist exporting VolcanoForge.fbx…',
-      'Playtester walking core loop · 0 errors ✓',
-      'Launch Lead generating thumbnails & Shorts ✓',
-    ];
-    function paintCrewStep(idx) {
-      for (var i = 0; i < termLines.length; i++) {
-        termLines[i].classList.toggle('active', i === idx);
-        termLines[i].classList.toggle('done', i < idx);
-      }
-      for (var a = 0; a < agentTiles.length; a++) {
-        var ai = parseInt(agentTiles[a].getAttribute('data-agent-idx'), 10);
-        agentTiles[a].classList.toggle('is-running', ai === idx);
-      }
-      if (termStatus) termStatus.textContent = statuses[idx % statuses.length];
-    }
-    paintCrewStep(0);
-    if (!prefersReduced) {
-      setInterval(function () {
-        step = (step + 1) % termLines.length;
-        paintCrewStep(step);
-      }, 2400);
+  // 5) Interactive Shorts Studio Shot-by-Shot Editor
+  var shortsEditor = document.getElementById('shorts-editor');
+  if (shortsEditor) {
+    var shotBtns = shortsEditor.querySelectorAll('[data-shot-idx]');
+    var shotStatus = document.getElementById('se-shot-status');
+    var shortsVideo = document.getElementById('shorts-video');
+    for (var s = 0; s < shotBtns.length; s++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          for (var x = 0; x < shotBtns.length; x++) {
+            var on = shotBtns[x] === btn;
+            shotBtns[x].classList.toggle('active', on);
+            shotBtns[x].setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+          var tc = btn.getAttribute('data-shot-tc') || '00:00.0';
+          var num = btn.getAttribute('data-shot-idx') || '1';
+          if (shotStatus) {
+            shotStatus.textContent = 'Shot 0' + num + ' (' + tc + ') · Edit any line to re-render only this shot';
+          }
+          var seekSec = parseFloat(btn.getAttribute('data-shot-sec') || '0');
+          if (shortsVideo && shortsVideo.readyState >= 1 && !isNaN(seekSec)) {
+            try {
+              shortsVideo.currentTime = Math.min(seekSec, Math.max(0, (shortsVideo.duration || 10) - 0.5));
+            } catch (err) {}
+          }
+        });
+      })(shotBtns[s]);
     }
   }
 })();

@@ -12,12 +12,12 @@
 <meta property="og:title" content="Pricing &amp; Download — Bricksmith AI Roblox Builder">
 <meta property="og:description" content="Start free with your own AI key or pick a Bricksmith plan from $4.99/mo with AI included. Download for Windows and Mac.">
 <meta property="og:image" content="https://bricksmith.dev/img/build.jpg">
-<meta name="theme-color" content="#050507">
+<meta name="theme-color" content="#111214">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon.png?v=2">
 <link rel="apple-touch-icon" href="/img/icon.png?v=2">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,7 +48,6 @@
 </script>
 </head>
 <body>
-<div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="top">
   <div class="top-inner">
@@ -66,7 +65,7 @@
         <a class="btn primary small" href="account.html?mode=signup">Try Free</a>
       </div>
       <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
       </button>
     </div>
   </div>
@@ -83,26 +82,24 @@
 
 <main>
   <section id="pricing" class="block page-first">
-    <div class="section-head center reveal">
-      <div class="tag live-dot">Simple Transparent Pricing</div>
-      <h1><span class="text-grad">Start free, or pick a plan</span><br><span class="hl">with AI included.</span></h1>
-      <p class="section-lead">Download the desktop app free forever using your own AI key (Roblox Studio MCP + Blender 3D included), or pick a paid plan for hosted Bricksmith AI, unlimited games, automated playtesting, Launch Kit, and Shorts Studio. Prices in USD; save 20% with yearly billing.</p>
+    <div class="section-head reveal">
+      <h1>Start free, or pick a plan <span class="hl">with AI included.</span></h1>
+      <p class="lead">Download the desktop app free forever using your own AI API key or subscription (Roblox Studio MCP + Blender 3D included). Or choose a paid plan for hosted Bricksmith AI, unlimited games, playtesting, Launch Kit, and Shorts Studio. Prices in USD; save 20% yearly.</p>
     </div>
 
     <article class="free-tier-card reveal">
       <div class="free-tier-left">
-        <div class="tag" style="color:var(--ok);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.12)">Free Forever · Bring Your Own AI</div>
         <div class="free-tier-title">
           <h3>Free</h3>
-          <div class="price"><span class="amt">$0</span><span class="per">/ forever</span></div>
+          <div class="price"><span class="amt">$0</span><span class="per">/ forever · BYOK</span></div>
         </div>
         <p class="muted">Download the real Windows &amp; Mac app and connect your own API key (Anthropic, OpenAI, Gemini, OpenRouter) or Claude, ChatGPT, Google One, or OpenCode subscription.</p>
-        <div class="row" style="margin-top:20px">
+        <div class="row" style="margin-top:18px">
           <a class="btn primary big" href="account.html?mode=signup" id="free-tier-btn">Start free &amp; download</a>
         </div>
       </div>
       <div class="free-tier-right">
-        <p class="incl" style="margin-top:0">Everything included free:</p>
+        <p class="incl" style="margin-top:0">Included on Free:</p>
         <ul class="checks free-checks">
           <li class="ai"><b>Bring your own AI:</b> API keys or your own AI plan</li>
           <li><b>3D models in Blender</b> (included on all plans)</li>
@@ -122,7 +119,7 @@
       </div>
     </div>
 
-    <div class="plans reveal" style="margin-top:26px">
+    <div class="plans reveal" style="margin-top:20px">
       <article class="plan" data-plan="starter">
         <h3>Starter</h3>
         <div class="price-old" hidden>Normally $4.99/mo</div>
@@ -132,7 +129,7 @@
         <a class="btn wide" href="#pricing" data-buy="starter">Choose Starter</a>
         <p class="incl">Everything in Free, plus:</p>
         <ul class="checks">
-          <li class="ai"><b>Monthly AI: 1x</b> (base amount) · Claude Haiku, or Sonnet for best quality</li>
+          <li class="ai"><b>Monthly AI: 1×</b> (base amount) · Claude Haiku, or Sonnet for best quality</li>
           <li class="ai month"><b>You choose:</b> make more with fast AI, or less with the smartest</li>
           <li>Up to 2 games</li>
           <li>3D models built in Blender &amp; imported into Roblox</li>
@@ -141,7 +138,7 @@
         </ul>
       </article>
       <article class="plan featured" data-plan="creator">
-        <div class="badge">Most popular</div>
+        <div class="badge">Popular</div>
         <h3>Creator</h3>
         <div class="price-old" hidden>Normally $9.99/mo</div>
         <div class="price"><span class="amt">$9.99</span><span class="per">/ month</span></div>
@@ -150,7 +147,7 @@
         <a class="btn primary wide" href="#pricing" data-buy="creator">Choose Creator</a>
         <p class="incl">Everything in Starter, plus:</p>
         <ul class="checks">
-          <li class="ai"><b>Monthly AI: 2.25x Starter</b> · Claude Sonnet plans, Haiku builds</li>
+          <li class="ai"><b>Monthly AI: 2.25× Starter</b> · Claude Sonnet plans, Haiku builds</li>
           <li class="ai month"><b>You choose:</b> Make more, Balanced, or Best quality (Sonnet everywhere)</li>
           <li>Unlimited games</li>
           <li>Playtester agent that plays your game + auto-fix</li>
@@ -168,7 +165,7 @@
         <a class="btn wide" href="#pricing" data-buy="pro">Choose Pro</a>
         <p class="incl">Everything in Creator, plus:</p>
         <ul class="checks">
-          <li class="ai"><b>Monthly AI: 3.5x Starter</b> · Claude Sonnet plans, fixes &amp; films Shorts</li>
+          <li class="ai"><b>Monthly AI: 3.5× Starter</b> · Claude Sonnet plans, fixes &amp; films Shorts</li>
           <li class="ai month"><b>You choose:</b> up to Claude Opus for planning in Best quality</li>
           <li>Launch kit: thumbnails, icon, shop, promo clips</li>
           <li>Live tab: your game’s numbers &amp; what to fix</li>
@@ -185,7 +182,7 @@
         <a class="btn wide" href="#pricing" data-buy="studio">Choose Studio</a>
         <p class="incl">Everything in Pro, plus:</p>
         <ul class="checks">
-          <li class="ai"><b>Monthly AI: 7.5x Starter</b> · Claude Opus designs &amp; plans, Sonnet fixes &amp; films</li>
+          <li class="ai"><b>Monthly AI: 7.5× Starter</b> · Claude Opus designs &amp; plans, Sonnet fixes &amp; films</li>
           <li class="ai month"><b>You choose:</b> up to Claude Opus on every agent in Best quality</li>
           <li>Remote control on any Wi-Fi or mobile data</li>
           <li>Use on up to 3 computers, Windows &amp; Mac</li>
@@ -198,26 +195,25 @@
 
   <section id="how-much" class="block">
     <div class="section-head reveal">
-      <div class="tag">Your AI, Your Choice</div>
-      <h2>Make more, or make it smarter. <span class="hl">You decide.</span></h2>
+      <h2>Make more, or make it smarter. You decide.</h2>
       <p class="section-lead">Every paid plan includes a monthly Bricksmith AI allowance measured against Starter: Creator has 2.25×, Pro 3.5×, and Studio 7.5×. Pick your AI mode in Settings and switch anytime — even between games.</p>
     </div>
 
     <div class="grid mode-grid">
       <article class="card reveal">
-        <div class="tag" style="margin-bottom:12px">Make More</div>
-        <h3>The most building</h3>
-        <p>Fast AI (Claude Haiku) handles every task so your monthly allowance stretches the furthest: maximum games, tweaks, and Shorts.</p>
+        <span class="card-mono-label">Mode 01 / Make More</span>
+        <h3>Maximum output</h3>
+        <p>Fast AI (Claude Haiku) handles every task so your monthly allowance stretches the furthest: the most games, edits, and Shorts.</p>
       </article>
-      <article class="card reveal reveal-delay-1" style="border-color:rgba(255,106,19,.45)">
-        <div class="tag" style="margin-bottom:12px">Balanced · Recommended</div>
+      <article class="card reveal" style="border-color:var(--accent)">
+        <span class="card-mono-label">Mode 02 / Balanced (Default)</span>
         <h3>Smart where it counts</h3>
-        <p>A stronger model plans architecture and fixes tough bugs while the fast model builds — crisp quality while keeping your usage efficient.</p>
+        <p>A stronger model plans architecture and fixes tough bugs while the fast model builds — high quality while keeping token usage lean.</p>
       </article>
-      <article class="card reveal reveal-delay-2">
-        <div class="tag" style="margin-bottom:12px">Best Quality</div>
-        <h3>The smartest AI on your plan</h3>
-        <p>Claude Sonnet, or Claude Opus on Pro and Studio. Maximum code polish and creativity, using your monthly allowance faster.</p>
+      <article class="card reveal">
+        <span class="card-mono-label">Mode 03 / Best Quality</span>
+        <h3>Top model on your tier</h3>
+        <p>Claude Sonnet, or Claude Opus on Pro and Studio. Highest code polish and design depth, consuming monthly allowance faster.</p>
       </article>
     </div>
 
@@ -244,31 +240,29 @@
   <section id="download" class="block">
     <div class="cta-banner reveal">
       <div class="cta-copy">
-        <div class="tag" id="cta-tag">Desktop App · Windows &amp; Mac</div>
         <h2 id="cta-title">Download Bricksmith for Windows &amp; Mac</h2>
-        <p class="cta-desc" id="cta-desc">Create a free Bricksmith account to download the Windows &amp; Mac desktop app right away (bring your own AI key + Blender included), or pick a paid plan above for Bricksmith AI included.</p>
+        <p class="cta-desc" id="cta-desc">Create a free Bricksmith account to download the desktop app right away (bring your own AI key + Blender included), or pick a paid plan above for Bricksmith AI included.</p>
       </div>
       <div class="cta-actions" id="cta-actions">
-        <a class="btn primary big" href="account.html?mode=signup">Create free account</a>
-        <button type="button" class="btn big" id="cta-login-btn">Log in to download</button>
+        <a class="btn primary big" href="account.html?mode=signup">Download Free — Windows &amp; Mac</a>
+        <button type="button" class="btn big" id="cta-login-btn">Log in</button>
       </div>
     </div>
   </section>
 
   <section id="faq" class="block">
     <div class="section-head reveal">
-      <div class="tag">Questions</div>
       <h2>Good to know</h2>
     </div>
-    <div class="faq reveal">
-      <details open><summary>What do I get on the Free plan?</summary><p>The Free plan unlocks the real Windows &amp; Mac desktop app for 1 game project — including Brainstorm, guided interview, Blueprint, Studio builder agents, editing/changing your game, asking the Lead questions, and Blender 3D models. You bring your own AI API key (Anthropic, OpenAI, Gemini, OpenRouter) or your own Claude, ChatGPT, Google One, or OpenCode subscription. Upgrade anytime for Bricksmith AI included, more games, playtesting, live charts, launch kit, remote control, and Shorts.</p></details>
-      <details><summary>What do I need?</summary><p>A Windows 10/11 PC or a Mac, Roblox Studio, and either your own AI plan/API key (Free tier) or a paid Bricksmith plan with Bricksmith AI included. Blender is optional and works on all plans, including Free.</p></details>
-      <details><summary>Do I need my own AI account?</summary><p>Only on the Free plan. Every paid plan (Starter and up) includes Bricksmith AI. If you already pay for Claude, ChatGPT or Google One (Gemini), you can connect it on any plan, and even pick a different AI for each game. API keys stay encrypted on your computer.</p></details>
-      <details><summary>How much can I build each month?</summary><p>It depends on the AI mode you pick. <b>Make more</b> uses the fast AI so your monthly AI goes the furthest; <b>Best quality</b> uses the smartest AI your plan includes and goes less far. Compared to Starter, Creator includes 2.25× the monthly AI, Pro 3.5× and Studio 7.5×, so in the same mode Studio builds 7.5 times as much. You can switch modes any time in Settings. See <a href="#how-much" style="color:var(--accent-hi);font-weight:700">Your AI, your choice</a>.</p></details>
-      <details><summary>What if I use up the month's AI?</summary><p>Bricksmith pauses, shows when your allowance resets, and carries on by itself. You can also switch that game to your own AI plan and keep going straight away.</p></details>
-      <details><summary>Will it touch my published games?</summary><p>Each new game gets its own place file. Bricksmith only works in an existing game if you import it on purpose.</p></details>
-      <details><summary>Is this made by Roblox?</summary><p>No. Bricksmith is an independent tool. It connects to Roblox Studio through Studio's own MCP server.</p></details>
-      <details><summary>Need help or have a billing question?</summary><p>Email us anytime at <a href="mailto:support@bricksmith.dev" style="color:var(--accent-hi);font-weight:700">support@bricksmith.dev</a>.</p></details>
+    <div class="faq-cols reveal">
+      <details class="faq-item" open><summary>What do I get on the Free plan?</summary><p>The Free plan unlocks the real Windows &amp; Mac desktop app for 1 game project — including Brainstorm, guided interview, Blueprint, Studio builder agents, editing/changing your game, asking the Lead questions, and Blender 3D models. You bring your own AI API key (Anthropic, OpenAI, Gemini, OpenRouter) or your own Claude, ChatGPT, Google One, or OpenCode subscription.</p></details>
+      <details class="faq-item" open><summary>What do I need?</summary><p>A Windows 10/11 PC or a Mac, Roblox Studio, and either your own AI plan/API key (Free tier) or a paid Bricksmith plan with Bricksmith AI included. Blender is optional and works on all plans, including Free.</p></details>
+      <details class="faq-item"><summary>Do I need my own AI account?</summary><p>Only on the Free plan. Every paid plan (Starter and up) includes Bricksmith AI. If you already pay for Claude, ChatGPT or Google One (Gemini), you can connect it on any plan, and even pick a different AI for each game. API keys stay encrypted on your computer.</p></details>
+      <details class="faq-item"><summary>How much can I build each month?</summary><p>It depends on the AI mode you pick. <b>Make more</b> uses the fast AI so your monthly AI goes the furthest; <b>Best quality</b> uses the smartest AI your plan includes and goes less far. Compared to Starter, Creator includes 2.25× the monthly AI, Pro 3.5× and Studio 7.5×. See <a href="#how-much" style="color:var(--accent);font-weight:700">AI usage modes above</a>.</p></details>
+      <details class="faq-item"><summary>What if I use up the month's AI?</summary><p>Bricksmith pauses, shows when your allowance resets, and carries on by itself. You can also switch that game to your own AI plan and keep going straight away.</p></details>
+      <details class="faq-item"><summary>Will it touch my published games?</summary><p>Each new game gets its own place file. Bricksmith only works in an existing game if you import it on purpose.</p></details>
+      <details class="faq-item"><summary>Is this made by Roblox?</summary><p>No. Bricksmith is an independent tool. It connects to Roblox Studio through Studio's own MCP server.</p></details>
+      <details class="faq-item"><summary>Need help or have a billing question?</summary><p>Email us anytime at <a href="mailto:support@bricksmith.dev" style="color:var(--accent);font-weight:700">support@bricksmith.dev</a>.</p></details>
     </div>
   </section>
 </main>
@@ -278,13 +272,13 @@
     <div class="footer-grid">
       <div>
         <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
-        <p class="fine">Multi-agent AI game workshop for Roblox Studio and Blender. Build, playtest, and launch complete Roblox games on Windows &amp; Mac.</p>
+        <p class="fine">Desktop multi-agent game workshop for Roblox Studio and Blender. Windows 10/11 &amp; macOS.</p>
       </div>
       <div class="footer-col">
         <h4>Product</h4>
         <ul>
           <li><a href="demo.html">Interactive Live Demo</a></li>
-          <li><a href="features.html">8-Agent Crew &amp; Features</a></li>
+          <li><a href="features.html">Features &amp; Agents</a></li>
           <li><a href="index.html#shorts">Shorts Studio</a></li>
           <li><a href="pricing.html">Pricing &amp; Download</a></li>
         </ul>
@@ -316,6 +310,6 @@
 
 <script src="config.js?v=5"></script>
 <script src="auth.js?v=9"></script>
-<script src="main.js?v=12"></script>
+<script src="main.js?v=13"></script>
 </body>
 </html>
