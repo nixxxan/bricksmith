@@ -924,4 +924,22 @@
   }
 
   boot();
+
+  // Mobile menu drawer & scroll progress
+  var burger = document.getElementById('nav-burger');
+  var drawer = document.getElementById('nav-drawer');
+  if (burger && drawer) {
+    burger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = !drawer.classList.contains('open');
+      drawer.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (drawer.classList.contains('open') && !drawer.contains(e.target) && e.target !== burger) {
+        drawer.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 })();

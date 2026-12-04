@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Features — Bricksmith AI Roblox Game Builder</title>
-<meta name="description" content="Explore Bricksmith's AI Roblox builder agents: designer, architect, Luau &amp; UI coders, Blender 3D artist, playtester, and launch kit for Roblox Studio.">
+<meta name="description" content="Explore Bricksmith's AI Roblox builder agents: designer, architect, Luau &amp; UI coders, Blender 3D artist, playtester, Shorts Studio, and launch kit for Roblox Studio.">
 <link rel="canonical" href="https://bricksmith.dev/features.html">
 <meta property="og:site_name" content="Bricksmith">
 <meta property="og:type" content="website">
@@ -12,86 +12,205 @@
 <meta property="og:title" content="Features — Bricksmith AI Roblox Game Builder">
 <meta property="og:description" content="A full crew of specialist AI agents that design, script, 3D model, playtest, and launch Roblox games in Roblox Studio.">
 <meta property="og:image" content="https://bricksmith.dev/img/build.jpg">
-<meta name="theme-color" content="#1e1b18">
+<meta name="theme-color" content="#050507">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon.png?v=2">
 <link rel="apple-touch-icon" href="/img/icon.png?v=2">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="index.html" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
-  <nav aria-label="Primary">
-    <a href="index.html">Home</a>
-    <a href="demo.html">Live demo</a>
-    <a href="features.html" class="active" aria-current="page">Features</a>
-    <a href="pricing.html">Pricing</a>
-  </nav>
-  <div class="header-auth" id="header-auth">
-    <a class="btn small" href="account.html?mode=login">Log in</a>
-    <a class="btn primary small" href="account.html?mode=signup">Try Free</a>
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
+    <nav aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="demo.html">Live Demo</a>
+      <a href="features.html" class="active" aria-current="page">Features</a>
+      <a href="index.html#shorts">Shorts Studio</a>
+      <a href="pricing.html">Pricing</a>
+    </nav>
+    <div class="header-right">
+      <div class="header-auth" id="header-auth">
+        <a class="btn small ghost-btn" href="account.html?mode=login">Log in</a>
+        <a class="btn primary small" href="account.html?mode=signup">Try Free</a>
+      </div>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
+<div class="nav-drawer" id="nav-drawer" role="navigation" aria-label="Mobile navigation">
+  <a href="index.html">Home</a>
+  <a href="demo.html">Live Demo</a>
+  <a href="features.html" class="active">Features</a>
+  <a href="index.html#shorts">Shorts Studio</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="account.html">Account</a>
+</div>
+
 <main>
   <section id="features" class="block page-first">
-    <div class="tag">What it does</div>
-    <h1>Not a chatbot that writes snippets.<br><span class="hl">A crew that ships a game.</span></h1>
-    <p class="lead">Every stage of building a Roblox game is handled by a dedicated specialist agent connected straight to your Roblox Studio and Blender.</p>
-    <div class="grid" style="margin-top:30px">
-      <article class="card"><h3>A crew, not one prompt</h3><p>A lead designer, an architect, gameplay and UI programmers, an environment artist, a 3D artist, a reviewer and a playtester. Each one gets only the context it needs.</p></article>
-      <article class="card"><h3>Builds in your Studio</h3><p>Bricksmith opens Roblox Studio, switches on its MCP connection and works in your place: scripts, UI, terrain, lighting and assets, with a syntax check before anything lands.</p></article>
-      <article class="card"><h3>Real 3D models</h3><p>For hero props it opens Blender, models the asset, and brings it into Roblox at the right size. Otherwise it uses Roblox's own AI mesh and material generation.</p></article>
-      <article class="card"><h3>Ideas from the live charts</h3><p>Brainstorm with an AI that reads what's trending on Roblox right now. Score your idea against the market before you build.</p></article>
-      <article class="card"><h3>Playtests that actually play</h3><p>The playtester walks the core loop, presses keys, clicks the UI and checks layouts for phones and gamepads, then the fixer repairs what broke.</p></article>
-      <article class="card"><h3>Doesn't waste your usage</h3><p>Cheaper models for simple work, the strongest model where it matters, prompt caching, small edits instead of rewrites, and filtered logs.</p></article>
-      <article class="card"><h3>Stops at your limit, then carries on</h3><p>When your AI plan's limit runs out, Bricksmith shows when it resets and continues by itself, even after you close the app.</p></article>
-      <article class="card"><h3>Control it from anywhere</h3><p>Watch the agents, approve plans, pause, or ask for changes from your phone or MacBook, on any Wi-Fi.</p></article>
-      <article class="card"><h3>Shorts Studio</h3><p>Turn one idea into an “In this town…” story Short: your Roblox avatars act out every line with faces, moves and camera work, and Bricksmith edits the vertical video with voice, captions and music. <a href="index.html#shorts" style="color:var(--accent);font-weight:700">See a clip →</a></p></article>
-      <article class="card"><h3>Launch kit</h3><p>Thumbnails and icons, a shop with secure purchases, store copy and short promo clips. Then a Live tab that reads your game's numbers and tells you what to fix.</p></article>
+    <div class="section-head reveal">
+      <div class="tag live-dot">What It Does</div>
+      <h1><span class="text-grad">Not a chatbot that writes snippets.</span><br><span class="hl">A crew that ships a game.</span></h1>
+      <p class="lead">Every stage of building a Roblox game is handled by a dedicated specialist agent connected straight to your Roblox Studio and Blender — with zero copy-pasting.</p>
+    </div>
+
+    <div class="grid" style="margin-top:34px">
+      <article class="card reveal">
+        <div class="card-icon">08</div>
+        <h3>A crew, not one prompt</h3>
+        <p>Lead designer, architect, gameplay and UI programmers, environment artist, Blender 3D artist, code reviewer, and playtester. Each receives only the exact context it needs.</p>
+      </article>
+      <article class="card reveal reveal-delay-1">
+        <div class="card-icon blue">MCP</div>
+        <h3>Builds live inside Studio</h3>
+        <p>Bricksmith opens Roblox Studio, connects over MCP, and writes scripts, UI, terrain, lighting, and assets straight into your place — with syntax checks before anything lands.</p>
+      </article>
+      <article class="card reveal reveal-delay-2">
+        <div class="card-icon">3D</div>
+        <h3>Real Blender 3D models</h3>
+        <p>For hero props it opens Blender, models the custom asset, and imports it into Roblox at the right scale. Included on every plan, even Free.</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-icon ok">↗</div>
+        <h3>Ideas from live charts</h3>
+        <p>Brainstorm with an AI that reads what is trending on Roblox right now, and score your game concept against live market data before building.</p>
+      </article>
+      <article class="card reveal reveal-delay-1">
+        <div class="card-icon ok">QA</div>
+        <h3>Playtests that actually play</h3>
+        <p>The playtester walks your core loop, presses keys, clicks the UI, and checks phone &amp; gamepad layouts — then the auto-fixer repairs anything that broke.</p>
+      </article>
+      <article class="card reveal reveal-delay-2">
+        <div class="card-icon blue">⚡</div>
+        <h3>Smart token routing</h3>
+        <p>Fast models handle simple edits while the smartest model plans and fixes hard bugs — paired with prompt caching, surgical diffs, and filtered logs.</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-icon">⏱</div>
+        <h3>Pauses &amp; auto-resumes</h3>
+        <p>If your AI allowance hits its limit, Bricksmith pauses cleanly, shows when it resets, and carries right on by itself — even after you close the app.</p>
+      </article>
+      <article class="card reveal reveal-delay-1">
+        <div class="card-icon blue">📱</div>
+        <h3>Control from your phone</h3>
+        <p>Watch live agent feeds, approve blueprints, pause builds, or ask the Lead for changes from your phone or MacBook on Wi-Fi or mobile data.</p>
+      </article>
+      <article class="card reveal reveal-delay-2">
+        <div class="card-icon">▶</div>
+        <h3>Shorts Studio</h3>
+        <p>Turn one idea into a ready-to-post vertical “In this town…” story Short acted out by real Roblox avatars with lip-synced faces, camera moves, voice, and captions. <a href="index.html#shorts" style="color:var(--accent-hi);font-weight:700">Watch clip →</a></p>
+      </article>
+    </div>
+
+    <div class="card reveal" style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+      <div style="max-width:720px">
+        <div class="tag">Ship &amp; Grow</div>
+        <h3 style="margin-top:10px;font-size:24px">Built-in Launch Kit &amp; Live Ops Analytics</h3>
+        <p>Generate high-CTR thumbnails and icons, wire up a secure developer product shop, draft store copy and promo clips — then use the Live tab to read your game's retention &amp; revenue numbers and tell the crew what to improve next.</p>
+      </div>
+      <a class="btn primary big" href="pricing.html">See Launch Kit Plans ›</a>
     </div>
   </section>
 
   <section id="how" class="block">
-    <div class="tag">How it works</div>
-    <h2>Four steps. You stay in charge.</h2>
-    <ol class="steps">
-      <li><span class="num">01</span><div><h3>Brainstorm</h3><p>Chat about the game you want, or answer a short interview where every question has ready options or your own answer.</p></div></li>
-      <li><span class="num">02</span><div><h3>Approve the plan</h3><p>The designer writes the game design. The architect turns it into contracts, milestones and tasks. Nothing is built until you say go.</p></div></li>
-      <li><span class="num">03</span><div><h3>Agents build it</h3><p>They work through the tasks in Roblox Studio, playtest at every milestone and fix what fails. You see what they're thinking and writing, live.</p></div></li>
-      <li><span class="num">04</span><div><h3>Launch and improve</h3><p>Run the launch kit, then ask the Lead for changes in plain words. Bricksmith learns from every build.</p></div></li>
+    <div class="section-head reveal">
+      <div class="tag">How It Works</div>
+      <h2>Four clear steps. <span class="hl">You stay in charge.</span></h2>
+      <p class="section-lead">Nothing touches Roblox Studio until you approve the blueprint, and you watch every task stream live.</p>
+    </div>
+
+    <ol class="steps reveal">
+      <li><span class="num">STEP 01</span><div><h3>Brainstorm</h3><p>Chat naturally about the game you want, or run a guided interview with quick choices informed by live Roblox charts.</p></div></li>
+      <li><span class="num">STEP 02</span><div><h3>Approve the blueprint</h3><p>The designer writes DESIGN.md and the architect maps contracts, milestones, and tasks. Nothing builds until you click Go.</p></div></li>
+      <li><span class="num">STEP 03</span><div><h3>Agents build &amp; test</h3><p>The crew works task by task inside Roblox Studio &amp; Blender, playtesting every milestone and fixing bugs live.</p></div></li>
+      <li><span class="num">STEP 04</span><div><h3>Launch &amp; grow</h3><p>Run the Launch Kit and Shorts Studio, then ask the Lead for updates in plain English. Bricksmith learns from every build.</p></div></li>
     </ol>
-    <div class="duo">
-      <figure class="shot"><img src="img/brainstorm.jpg?v=3" width="1440" height="900" loading="lazy" alt="Brainstorm chat with a Build now button"><figcaption>Brainstorm, then press Build now.</figcaption></figure>
-      <figure class="shot"><img src="img/market.jpg?v=3" width="1440" height="900" loading="lazy" alt="Market page with trending Roblox games and genres"><figcaption>Live Roblox charts and game reviews.</figcaption></figure>
+
+    <div class="duo reveal">
+      <figure class="shot">
+        <img src="img/brainstorm.jpg?v=3" width="1440" height="900" loading="lazy" alt="Brainstorm chat with a Build now button">
+        <figcaption>01 · Brainstorm your concept, then press Build now.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/blueprint.jpg?v=3" width="1440" height="900" loading="lazy" alt="Blueprint screen with DESIGN.md, art direction swatches, and task list">
+        <figcaption>02 · Review art direction, contracts &amp; build plan before coding.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/build.jpg?v=3" width="1440" height="900" loading="lazy" alt="Live Build screen showing agent feed, Luau code, and completed milestones">
+        <figcaption>03 · Watch scripts stream live into Roblox Studio with 0 errors.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/market.jpg?v=3" width="1440" height="900" loading="lazy" alt="Market page with trending Roblox games and genres">
+        <figcaption>04 · Track live Roblox charts &amp; score your game against trends.</figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="block">
-    <div class="cta-banner">
+    <div class="cta-banner reveal">
       <div class="cta-copy">
-        <div class="tag">See it yourself</div>
-        <h2>Test-drive the app right in your browser</h2>
-        <p class="muted cta-desc">Click through Brainstorm, Blueprint, Live Build, Launch Kit, Market charts, and Shorts — simulated locally with no download or sign-in required.</p>
+        <div class="tag">See It Yourself</div>
+        <h2>Test-drive the real interface in your browser</h2>
+        <p class="cta-desc">Click through Brainstorm, Blueprint, Live Build, Launch Kit, Market charts, and Shorts — simulated locally with zero download or sign-in required.</p>
       </div>
       <div class="cta-actions">
-        <a class="btn primary big" href="demo.html">Try live demo →</a>
-        <a class="btn big" href="pricing.html">See plans</a>
+        <a class="btn primary big" href="demo.html">▶ Try Live Demo</a>
+        <a class="btn big" href="pricing.html">See Plans</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
-  <p class="fine">Bricksmith is not affiliated with or endorsed by Roblox Corporation. Roblox and Roblox Studio are trademarks of Roblox Corporation. Blender is a trademark of the Blender Foundation.</p>
-  <p class="fine">© <span data-year></span> Bricksmith · <a href="demo.html">Live demo</a> · <a href="features.html">Features</a> · <a href="pricing.html">Pricing</a> · <a href="account.html">Account</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></p>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
+        <p class="fine">Multi-agent AI game workshop for Roblox Studio and Blender. Build, playtest, and launch complete Roblox games on Windows &amp; Mac.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="demo.html">Interactive Live Demo</a></li>
+          <li><a href="features.html">8-Agent Crew &amp; Features</a></li>
+          <li><a href="index.html#shorts">Shorts Studio</a></li>
+          <li><a href="pricing.html">Pricing &amp; Download</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="account.html?mode=signup">Create Free Account</a></li>
+          <li><a href="account.html?mode=login">Log In</a></li>
+          <li><a href="account.html">Builder Dashboard</a></li>
+          <li><a href="pricing.html#how-much">AI Usage Modes</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Support</h4>
+        <ul>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="fine" style="margin:0">© <span data-year></span> Bricksmith. Not affiliated with or endorsed by Roblox Corporation or the Blender Foundation.</p>
+      <p class="fine" style="margin:0">Roblox &amp; Roblox Studio are trademarks of Roblox Corporation.</p>
+    </div>
+  </div>
 </footer>
 
 <script src="config.js?v=5"></script>
-<script src="auth.js?v=5"></script>
-<script src="main.js?v=8"></script>
+<script src="auth.js?v=9"></script>
+<script src="main.js?v=12"></script>
 </body>
 </html>
