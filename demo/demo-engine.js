@@ -475,6 +475,7 @@ bpy.ops.export_scene.fbx(filepath="assets/magma_press.fbx", use_selection=False)
         openai: { label: 'OpenAI API', smartModel: 'gpt-5', fastModel: 'gpt-5-mini', hasKey: false },
         gemini: { label: 'Gemini', smartModel: 'gemini-2.5-pro', fastModel: 'gemini-2.5-flash', hasKey: false },
         openrouter: { label: 'OpenRouter', smartModel: '', fastModel: '', hasKey: false },
+        localAi: { label: 'Local AI (Ollama / LM Studio)', smartModel: 'qwen2.5-coder:14b', fastModel: 'qwen2.5-coder:7b', baseUrl: 'http://127.0.0.1:11434/v1', hasKey: false },
       },
     };
 
@@ -992,7 +993,9 @@ bpy.ops.export_scene.fbx(filepath="assets/magma_press.fbx", use_selection=False)
 
       // Providers (100% local mock — zero network calls)
       case 'provider:detect':
-        return { claude: '2.1.330 (Simulated)', codex: '0.14.0 (Simulated)', gemini: '1.8.0 (Simulated)', opencode: null };
+        return { claude: '2.1.330 (Simulated)', codex: '0.14.0 (Simulated)', gemini: '1.8.0 (Simulated)', opencode: null, local: { ok: true, kind: 'Ollama', baseUrl: 'http://127.0.0.1:11434/v1', models: ['qwen2.5-coder:14b', 'qwen2.5-coder:7b', 'qwen3:14b'], label: 'Ollama (3 models)' } };
+      case 'provider:detect-local':
+        return { ok: true, kind: 'Ollama', baseUrl: 'http://127.0.0.1:11434/v1', models: ['qwen2.5-coder:14b', 'qwen2.5-coder:7b', 'qwen3:14b'], label: 'Ollama (3 models)' };
       case 'provider:test':
         await sleep(350);
         return 'Preview OK (simulated — no real AI tokens spent!)';

@@ -7,12 +7,13 @@ const S = {
   settings: null, questions: [], projects: [], detect: {},
   pid: null, project: null, run: { running: false, paused: false }, estimate: null,
   studio: { connected: false, studios: [], selected: null, error: '' },
-  step: null, busy: '', toast: null, settingsOpen: false, live: {}, models: {},
+  step: null, busy: '', toast: null, settingsOpen: false, settingsTab: 'ai', live: {}, models: {},
+  cliInstalling: {}, cliLogs: {},
   page: 'project', market: null, marketHistory: [], review: null, media: [], leadMode: 'change', phone: { url: '', qr: '' }, lessons: '',
   blender: { connected: false, launching: false, version: '', exe: '' }, blenderLog: '',
-  drafts: { idea: '', pitchExtra: '', feedback: '', tweak: '', reviewUrl: '', playFocus: '', splashExtra: '', liveUrl: '', brain: '', cloudPlace: '', robloxLink: '', robloxNotes: '', robloxKey: '', shortIdea: '', shortExtra: '', accIdent: '', accPass: '' },
-  account: null, accountBusy: false, accountErr: '', workspaceLoaded: false,
-  shorts: { list: [], meta: null, id: null, cur: null, prog: null, live: '', form: { format: 'town', length: 60, voice: 'af_jessica', speed: 1.3, music: 'auto' }, previewing: false },
+  drafts: { idea: '', pitchExtra: '', feedback: '', tweak: '', reviewUrl: '', playFocus: '', splashExtra: '', liveUrl: '', brain: '', cloudPlace: '', robloxLink: '', robloxNotes: '', robloxKey: '', shortIdea: '', shortExtra: '', accIdent: '', accPass: '', updateToken: '', updateNotes: '', remoteUrl: '', elevenKey: '' },
+  account: null, accountBusy: false, accountErr: '', accShowPass: false, workspaceLoaded: false,
+  shorts: { list: [], meta: null, id: null, cur: null, prog: null, live: '', form: { format: 'town', length: 60, voice: '', speed: 1.15, music: 'auto' }, previewing: false },
 };
 
 const STEPS = [
@@ -28,15 +29,96 @@ const STEPS = [
 ];
 
 const PROVIDERS = [
-  { id: 'claudeCli', name: 'Claude subscription', kind: 'cli', note: 'Runs on your Claude Pro/Max plan through Claude Code (no per-token billing). Sign in once by running <code>claude</code> in a terminal.', models: ['opus', 'sonnet', 'haiku', 'fable'] },
-  { id: 'bricksmithAi', name: 'Bricksmith AI (included with your plan)', kind: 'key', keyLabel: 'Licence key', note: 'The AI that comes with your Bricksmith plan: nothing else to sign up for. Paste the licence key from your purchase email. Bigger plans use stronger models and include more AI each month; when this month\'s allowance is used up, Bricksmith waits for it to reset and carries on.', models: ['bricksmith-smart', 'bricksmith-fast'] },
-  { id: 'anthropic', name: 'Anthropic API key', kind: 'key', note: 'Pay per token. Bricksmith uses prompt caching and per-role effort to keep cost down.', models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'] },
-  { id: 'geminiCli', name: 'Google One / Gemini subscription (Antigravity CLI)', kind: 'cli', note: 'Runs on your Google AI Pro/Ultra (or free Google) account through Google\'s Antigravity CLI (<code>agy</code>). Install from <code>antigravity.google</code>, run <code>agy</code> once to sign in with Google, then leave models blank or press Fetch model list.', models: ['gemini-4-neon-high', 'gemini-4-carbon-medium', 'gemini-3.8-flash-medium'] },
-  { id: 'codexCli', name: 'ChatGPT subscription (Codex)', kind: 'cli', note: 'Runs on your ChatGPT plan through the Codex CLI. Install with <code>npm i -g @openai/codex</code>, then <code>codex login</code>. Experimental.', models: [] },
-  { id: 'opencodeCli', name: 'OpenCode CLI', kind: 'cli', note: 'Runs through your own OpenCode setup (any provider you connected with <code>opencode</code> / <code>/connect</code>). Leave models blank to use your OpenCode default, or press Fetch model list.', models: [] },
-  { id: 'openai', name: 'OpenAI API key', kind: 'key', note: 'Pay per token via the OpenAI API.', models: [] },
-  { id: 'gemini', name: 'Google Gemini key', kind: 'key', note: 'Key from Google AI Studio.', models: ['gemini-2.5-pro', 'gemini-2.5-flash'] },
-  { id: 'openrouter', name: 'OpenRouter key', kind: 'key', note: 'One key for many models. Pick tool-capable models.', models: [] },
+  {
+    id: 'bricksmithAi', name: 'Bricksmith AI', kind: 'key', group: 'included', keyLabel: 'Licence key',
+    note: 'Built-in AI included with Starter, Creator, Pro, and Studio plans — zero setup needed.',
+    models: ['bricksmith-smart', 'bricksmith-fast'],
+  },
+  {
+    id: 'opencodeCli', name: 'OpenCode CLI', kind: 'cli', group: 'cli',
+    note: 'Use any AI model (Claude, OpenAI, Gemini, OpenRouter, GitHub Copilot, Ollama, or free OpenCode Zen models) through OpenCode.',
+    installLabel: 'Download & Connect OpenCode',
+    loginLabel: 'Connect AI provider (/connect)',
+    docsUrl: 'https://opencode.ai',
+    steps: [
+      'Click <b>Download &amp; Connect OpenCode</b> below to install it automatically.',
+      'Click <b>Connect AI provider</b> — a terminal opens. Type <code>/connect</code> and pick your provider.',
+      'Return here and click <b>Test connection</b> (or <b>Fetch model list</b> to pick a specific model).',
+    ],
+    models: [],
+  },
+  {
+    id: 'claudeCli', name: 'Claude subscription (Claude Code)', kind: 'cli', group: 'cli',
+    note: 'Runs on your Claude Pro or Max subscription with no per-token API billing.',
+    installLabel: 'Download & Connect Claude Code',
+    loginLabel: 'Sign in with Claude',
+    docsUrl: 'https://claude.com/claude-code',
+    steps: [
+      'Click <b>Download &amp; Connect Claude Code</b> below to install it automatically.',
+      'Click <b>Sign in with Claude</b> and log into your Claude Pro/Max account in the browser.',
+      'Click <b>Test connection</b> to confirm it works.',
+    ],
+    models: ['opus', 'sonnet', 'haiku', 'fable'],
+  },
+  {
+    id: 'codexCli', name: 'ChatGPT subscription (Codex CLI)', kind: 'cli', group: 'cli',
+    note: 'Runs on your ChatGPT Plus/Pro subscription through the OpenAI Codex CLI.',
+    installLabel: 'Download & Connect Codex',
+    loginLabel: 'Sign in with ChatGPT',
+    docsUrl: 'https://github.com/openai/codex',
+    steps: [
+      'Click <b>Download &amp; Connect Codex</b> below (requires Node.js).',
+      'Click <b>Sign in with ChatGPT</b> to authorize your ChatGPT plan.',
+      'Click <b>Test connection</b> to confirm it works.',
+    ],
+    models: [],
+  },
+  {
+    id: 'geminiCli', name: 'Google One / Gemini (Antigravity CLI)', kind: 'cli', group: 'cli',
+    note: 'Runs on your Google AI Pro/Ultra (or free Google) account through the Antigravity CLI (<code>agy</code>).',
+    installLabel: 'Download Antigravity CLI ↗',
+    loginLabel: 'Sign in with Google',
+    docsUrl: 'https://antigravity.google',
+    steps: [
+      'Click <b>Download Antigravity CLI</b> to install from <code>antigravity.google</code>.',
+      'Click <b>Re-check</b>, then click <b>Sign in with Google</b>.',
+      'Leave models blank or click <b>Fetch model list</b>.',
+    ],
+    models: ['gemini-4-neon-high', 'gemini-4-carbon-medium', 'gemini-3.8-flash-medium'],
+  },
+  {
+    id: 'anthropic', name: 'Anthropic API key', kind: 'key', group: 'api',
+    note: 'Pay-as-you-go Claude API with prompt caching to keep costs low.',
+    keyUrl: 'https://console.anthropic.com/settings/keys',
+    keyHelp: 'Create a key at console.anthropic.com → API Keys, then paste it below.',
+    models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'],
+  },
+  {
+    id: 'openai', name: 'OpenAI API key', kind: 'key', group: 'api',
+    note: 'Pay-as-you-go OpenAI API (GPT-5, GPT-5-mini, etc.).',
+    keyUrl: 'https://platform.openai.com/api-keys',
+    keyHelp: 'Create a key at platform.openai.com/api-keys, then paste it below.',
+    models: ['gpt-5', 'gpt-5-mini'],
+  },
+  {
+    id: 'gemini', name: 'Google Gemini API key', kind: 'key', group: 'api',
+    note: 'Free tier & pay-as-you-go Gemini keys from Google AI Studio.',
+    keyUrl: 'https://aistudio.google.com/apikey',
+    keyHelp: 'Create a free API key at aistudio.google.com/apikey, then paste it below.',
+    models: ['gemini-2.5-pro', 'gemini-2.5-flash'],
+  },
+  {
+    id: 'openrouter', name: 'OpenRouter API key', kind: 'key', group: 'api',
+    note: 'One key for 100+ models (Claude, GPT, Gemini, DeepSeek, etc.). Pick tool-capable models.',
+    keyUrl: 'https://openrouter.ai/keys',
+    keyHelp: 'Create a key at openrouter.ai/keys, then paste it below.',
+    models: ['anthropic/claude-opus-4.5', 'anthropic/claude-sonnet-4.5'],
+  },
+  {
+    id: 'localAi', name: 'Local AI (Ollama / LM Studio)', kind: 'local', group: 'local',
+    note: 'Run 100% free & private on your own PC/Mac GPU with Ollama, LM Studio, or any OpenAI-compatible local server. Includes automatic tool-call fallback.',
+    models: ['qwen2.5-coder:14b', 'qwen2.5-coder:7b', 'qwen3:14b', 'qwen3:8b', 'deepseek-r1:14b', 'llama3.1:8b'],
+  },
 ];
 
 const PROFILES = [
@@ -129,6 +211,9 @@ function toast(text, err = false) {
   toastTimer = setTimeout(() => { S.toast = null; render(); }, err ? 7000 : 3500);
   render();
 }
+
+// A small "Copy" button for text the user wrote, so they can paste it again if something fails.
+const copyBtn = (text, label = 'Copy') => `<button class="copy-btn" data-act="copyText" data-copy="${esc(text)}" title="Copy what you wrote">${label}</button>`;
 
 async function task(label, fn) {
   if (S.busy) return;
@@ -258,7 +343,7 @@ function accountGate() {
 
   return `<div class="gate-wrap"><div class="gate-card">${head}
     <h1 class="gate-title">Sign in to Bricksmith</h1>
-    <p class="gate-sub">Sign in with your subscribed <b>bricksmith.dev</b> account. Your plan and Bricksmith AI licence sync automatically.</p>
+    <p class="gate-sub">Sign in with your <b>bricksmith.dev</b> account. Free accounts work with your own AI key or CLI; paid plans include Bricksmith AI automatically.</p>
     ${errMsg ? `<div class="notice bad">${esc(errMsg)}</div>` : ''}
     <div class="gate-field">
       <label for="acc-ident">Email or username</label>
@@ -266,12 +351,15 @@ function accountGate() {
     </div>
     <div class="gate-field">
       <label for="acc-pass">Password</label>
-      <input id="acc-pass" type="password" data-bind="accPass" data-key="accPass" value="${esc(S.drafts.accPass)}" placeholder="Your Bricksmith password" autocomplete="current-password" />
+      <div class="gate-pw">
+        <input id="acc-pass" type="${S.accShowPass ? 'text' : 'password'}" data-bind="accPass" data-key="accPass" value="${esc(S.drafts.accPass)}" placeholder="Your Bricksmith password" autocomplete="current-password" />
+        <button type="button" class="btn ghost" data-act="accTogglePass">${S.accShowPass ? 'Hide' : 'Show'}</button>
+      </div>
     </div>
     <div class="gate-actions">
-      <button class="btn primary" data-act="accLogin" ${S.accountBusy ? 'disabled' : ''}>${S.accountBusy ? 'Signing in…' : 'Sign in'}</button>
+      <button type="button" class="btn primary" data-act="accLogin" ${S.accountBusy ? 'disabled' : ''}>${S.accountBusy ? 'Signing in…' : 'Sign in'}</button>
     </div>
-    <div class="gate-foot"><span>Need a Bricksmith plan?</span><button class="btn tiny ghost" data-act="accOpenSite" data-path="/#pricing">See plans →</button></div>
+    <div class="gate-foot"><span>Need a Bricksmith account?</span><button type="button" class="btn tiny ghost" data-act="accOpenSite" data-path="/account.html">Create free account →</button></div>
   </div></div>`;
 }
 
@@ -312,11 +400,16 @@ function topbar() {
   const u = S.project?.usage?.total;
   const usage = u ? `<span class="pill" title="${esc(usageTitle())}"><span class="mono">${fmtNum((u.input || 0) + (u.output || 0) + (u.cacheRead || 0) + (u.cacheWrite || 0))} tok</span>${u.cost ? `<span class="muted">· $${u.cost.toFixed(2)}${u.subscription ? ' eq' : ''}</span>` : ''}</span>` : '';
   const studioSelect = st.studios.length > 1 ? `<select class="input" style="width:auto;padding:5px 8px" data-act-change="studioSelect">${st.studios.map((x) => `<option value="${esc(x.id)}" ${x.id === st.selected ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '';
+  const upInfo = S.update && !S.update.isSource && ['available', 'ready', 'needs-installer'].includes(S.update.status) ? (S.update.ready || S.update.available) : null;
+  const updatePill = upInfo ? `<span class="pill" style="border-color:var(--accent);color:var(--accent)" data-act="updateInstall" title="Click to install Bricksmith ${esc(upInfo.version)}"><span class="dot warn"></span>Install Update v${esc(upInfo.version)}</span>` : '';
   return `<header class="top">
     <div class="title">${esc(S.page === 'shorts' ? 'Shorts' : S.page === 'market' ? 'Market' : S.page === 'home' ? 'Workshop' : S.project?.name || 'Bricksmith')}</div>
+    ${updatePill}
     ${usage}
     <span class="pill" data-act="studioLaunch" title="${esc(st.selected ? 'Connected. Click to reconnect' : 'Click to open Roblox Studio with this game and connect')}"><span class="dot ${sDot}"></span>${sText}</span>${studioSelect}
     <span class="pill" data-act="blenderLaunch" title="${esc(S.blender.connected ? `Blender ${S.blender.version} connected (${S.blender.bridge || ''} bridge)` : 'Click to open Blender and connect its MCP bridge')}"><span class="dot ${S.blender.connected ? 'ok' : S.blender.launching ? 'warn' : 'bad'}"></span>${S.blender.connected ? 'Blender ' + esc(S.blender.version) : S.blender.launching ? 'Blender starting…' : 'Blender offline'}</span>
+    <span class="pill" data-act="imageTo3D" title="Pick a PNG/JPG image and generate a 3D model directly into Roblox Studio (works with or without Blender)"><span class="dot ${st.selected ? 'ok' : 'warn'}"></span>Image → 3D</span>
+    <span class="pill" data-act="import3DFile" title="Import a .blend, .fbx, .obj, or .glb file straight into Roblox Studio (auto-saves and falls back to EditableMesh)"><span class="dot ${st.selected ? 'ok' : 'warn'}"></span>Import 3D</span>
     ${S.page === 'project' && S.project && S.settings?.vault?.enabled !== false ? `<span class="pill" data-act="vaultOpen" title="Open this game's notes in Obsidian: design, plan, every task and script, playtests, skills used. Bricksmith keeps it up to date."><span class="dot ok"></span>Obsidian vault</span>` : ''}
     ${aiPill(prov, pDot)}
   </header>${S.vaultHelp && S.page === 'project' ? vaultHelpBox() : ''}${S.aiOpen && S.project && S.page === 'project' ? projectAiPanel() : ''}`;
@@ -334,7 +427,8 @@ function aiPill(prov, pDot) {
 
 function projectAiPanel() {
   const s = S.settings || {}, ai = S.project.ai || {};
-  const opts = Object.entries(s.providers || {}).filter(([id]) => !(S.account?.friendEdition && id === 'bricksmithAi')).map(([id, p]) => `<option value="${esc(id)}" ${ai.provider === id ? 'selected' : ''}>${esc(p.label)}${providerReady(id) ? '' : ' (not set up)'}</option>`).join('');
+  const hideBsAi = S.account?.friendEdition || (S.account?.enforced && S.account?.entitlements?.bricksmithAi === false);
+  const opts = Object.entries(s.providers || {}).filter(([id]) => !(hideBsAi && id === 'bricksmithAi')).map(([id, p]) => `<option value="${esc(id)}" ${ai.provider === id ? 'selected' : ''}>${esc(p.label)}${providerReady(id) ? '' : ' (not set up)'}</option>`).join('');
   const cur = s.providers?.[ai.provider || s.activeProvider] || {};
   return `<div class="ai-panel">
     <div class="row"><b class="grow">AI for this game</b><button class="btn tiny ghost" data-act="aiToggle">Close</button></div>
@@ -359,6 +453,7 @@ function providerReady(id) {
   if (id === 'codexCli') return !!S.detect.codex;
   if (id === 'geminiCli') return !!S.detect.gemini;
   if (id === 'opencodeCli') return !!S.detect.opencode;
+  if (id === 'localAi') return !!(S.detect.local?.ok || p.baseUrl);
   return !!p.hasKey;
 }
 
@@ -529,10 +624,13 @@ function shortsView() {
       <div class="grid2" style="gap:12px">
         <div class="field"><label>Opening</label>${seg('format', [['town', 'In this town…'], ['world', 'In this world…'], ['auto', 'Either']])}</div>
         <div class="field"><label>Length</label>${seg('length', Object.entries(meta.lengths).map(([k, v]) => [k, v]))}</div>
-        <div class="field"><label>Voice (free, runs on this PC)</label><div class="row" style="gap:6px"><select class="input grow" data-act-change="shortVoice">${meta.voices.map((v) => `<option value="${esc(v.id)}" ${f.voice === v.id ? 'selected' : ''}>${esc(v.name)} · ${esc(v.note)}</option>`).join('')}</select>
-          <select class="input" style="width:auto" data-act-change="shortSpeed">${[1.0, 1.1, 1.2, 1.25, 1.3, 1.35, 1.4].map((x) => `<option value="${x}" ${Number(f.speed) === x ? 'selected' : ''}>${x}×</option>`).join('')}</select>
+        <div class="field"><label>Voice</label><div class="row" style="gap:6px"><select class="input grow" data-act-change="shortVoice">${meta.voices.map((v) => `<option value="${esc(v.id)}" ${f.voice === v.id ? 'selected' : ''}>${esc(v.name)} · ${esc(v.note)}</option>`).join('')}</select>
+          <select class="input" style="width:auto" data-act-change="shortSpeed">${[1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.4].map((x) => `<option value="${x}" ${Number(f.speed) === x ? 'selected' : ''}>${x}×</option>`).join('')}</select>
           <button class="btn tiny" data-act="shortPreview" ${Z.previewing ? 'disabled' : ''}>${Z.previewing ? 'Loading…' : '▶ Preview'}</button></div>
-          ${Z.previewing ? '<p class="muted small" style="margin:4px 0 0">The first time, the free voice model downloads (a few hundred MB, once).</p>' : ''}</div>
+          ${Z.previewing && !String(f.voice).startsWith('el_') ? '<p class="muted small" style="margin:4px 0 0">The first time, the free voice model downloads (a few hundred MB, once).</p>' : ''}
+          ${String(f.voice).startsWith('el_') || !meta.hasElevenKey ? `<div class="row small" style="gap:6px;margin-top:6px;align-items:center">${meta.hasElevenKey
+            ? `<span class="muted grow">Adam uses your ElevenLabs key ✓ (your ElevenLabs credits pay for the voice)</span><button class="btn tiny ghost" data-act="shortElevenTest">Check key</button><button class="btn tiny ghost" data-act="shortElevenClear">Remove key</button>`
+            : `<span class="muted">Want the classic Roblox story voice (Adam)? Add your ElevenLabs API key:</span><input class="input small grow" type="password" data-key="elevenKey" data-bind="elevenKey" placeholder="ElevenLabs API key" value="${esc(S.drafts.elevenKey || '')}"/><button class="btn tiny" data-act="shortElevenSave">Save</button>`}</div>` : ''}</div>
         <div class="field"><label>Music</label>${seg('music', [['auto', 'Auto (matches the mood)'], ['off', 'Off'], ['file', f.musicFile ? 'My file ✓' : 'My own file…']])}</div>
       </div>
       <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" data-act="shortNew">Write the story</button></div>
@@ -574,7 +672,7 @@ function shortDetail(c) {
       </div></div>` : '';
   const settings = c.script ? `<div class="slab"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
       <div class="field" style="margin:0"><label>Voice</label><select class="input" data-act-change="shortSetVoice" ${busy ? 'disabled' : ''}>${(Z.meta?.voices || []).map((v) => `<option value="${esc(v.id)}" ${c.opts.voice === v.id ? 'selected' : ''}>${esc(v.name)} · ${esc(v.note)}</option>`).join('')}</select></div>
-      <div class="field" style="margin:0"><label>Speed</label><select class="input" data-act-change="shortSetSpeed" ${busy ? 'disabled' : ''}>${[1.0, 1.1, 1.2, 1.25, 1.3, 1.35, 1.4].map((x) => `<option value="${x}" ${Number(c.opts.speed) === x ? 'selected' : ''}>${x}×</option>`).join('')}</select></div>
+      <div class="field" style="margin:0"><label>Speed</label><select class="input" data-act-change="shortSetSpeed" ${busy ? 'disabled' : ''}>${[1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.4].map((x) => `<option value="${x}" ${Number(c.opts.speed) === x ? 'selected' : ''}>${x}×</option>`).join('')}</select></div>
       <div class="field" style="margin:0"><label>Music</label><select class="input" data-act-change="shortSetMusic" ${busy ? 'disabled' : ''}><option value="auto" ${c.opts.music === 'auto' ? 'selected' : ''}>Auto (${esc(c.script.mood || 'mood')})</option><option value="off" ${c.opts.music === 'off' ? 'selected' : ''}>Off</option><option value="file" ${!['auto', 'off'].includes(c.opts.music) ? 'selected' : ''}>My own file…</option></select></div>
       <div class="field" style="margin:0"><label>Picture</label><select class="input" data-act-change="shortSetLayout" ${busy ? 'disabled' : ''}><option value="full" ${c.opts.layout !== 'framed' ? 'selected' : ''}>Full screen</option><option value="framed" ${c.opts.layout === 'framed' ? 'selected' : ''}>Framed (sharper, shows more)</option></select></div>
       <label class="row small"><input type="checkbox" data-act-change="shortSetTitle" ${c.opts.title === true ? 'checked' : ''} ${busy ? 'disabled' : ''}/> Title at the start</label>
@@ -582,6 +680,7 @@ function shortDetail(c) {
   const logs = (c.log || []).slice(-6).reverse().map((l) => `<div class="small ${l.kind === 'error' ? 'bad' : 'muted'}">${new Date(l.t).toLocaleTimeString()} · ${esc(l.text)}</div>`).join('');
   return `<div class="row"><button class="btn ghost tiny" data-act="shortBack">← All Shorts</button><span class="grow"></span><button class="btn ghost tiny" data-act="shortFolder">Open folder</button><button class="btn ghost tiny danger" data-act="shortDelete" ${busy ? 'disabled' : ''}>Delete</button></div>
     <div class="h1" style="margin-top:8px">${esc(c.script?.title || 'Writing your story…')}</div>
+    ${c.opts?.idea || c.opts?.lastNote ? `<div class="your-prompt">${c.opts.idea ? `<div class="row"><span class="lbl">Your idea</span><span class="grow small">${esc(c.opts.idea)}</span>${copyBtn(c.opts.idea)}</div>` : ''}${c.opts.lastNote ? `<div class="row"><span class="lbl">Your last note</span><span class="grow small">${esc(c.opts.lastNote)}</span>${copyBtn(c.opts.lastNote)}</div>` : ''}</div>` : ''}
     ${stepper}
     ${c.limit ? `<div class="notice">${esc(c.limit.message || 'Usage limit reached.')} Carrying on by itself at ${new Date(c.limit.until).toLocaleTimeString()}.</div>` : ''}
     ${c.error && !busy ? `<div class="notice bad">${esc(c.error)}</div>` : ''}
@@ -677,7 +776,7 @@ function robloxCard() {
          <p class="muted small" style="margin:6px 0 0">Brand-new game? In Roblox Studio choose <b>File → Publish to Roblox</b> once to create it (Roblox only lets you create games there), then paste its link here.</p></div>`}
     ${needsKey ? `<details ${linked ? 'open' : ''} style="margin:8px 0"><summary class="small" style="cursor:pointer"><b>Roblox API key</b> (needed once, for every game)</summary>
         <ol class="small" style="margin:8px 0 8px 18px;padding:0">${ROBLOX_KEY_STEPS.map((x) => `<li>${x}</li>`).join('')}</ol>
-        <div class="row" style="gap:6px"><input class="input grow" type="password" placeholder="Paste the API key" data-key="robloxKey" data-bind="robloxKey"/><button class="btn tiny primary" data-act="robloxKeySave">Save key</button><button class="btn tiny" data-act="robloxKeyHelp">Open the API keys page</button></div></details>`
+        <div class="row" style="gap:6px"><input class="input grow" type="password" placeholder="Paste the API key" value="${esc(S.drafts.robloxKey || '')}" data-key="robloxKey" data-bind="robloxKey"/><button class="btn tiny primary" data-act="robloxKeySave">Save key</button><button class="btn tiny" data-act="robloxKeyHelp">Open the API keys page</button></div></details>`
       : !cloud ? `<div class="row small" style="gap:6px;margin-bottom:8px"><span class="muted grow">Roblox API key saved (encrypted).</span><button class="btn tiny ghost" data-act="robloxKeyTest">Check it</button><button class="btn tiny ghost" data-act="robloxKeyClear">Remove</button></div>` : ''}
     <div class="row" style="gap:6px;margin-top:6px"><input class="input grow" placeholder="Version note (optional), e.g. Shop update" data-key="robloxNotes" data-bind="robloxNotes" value="${esc(S.drafts.robloxNotes)}"/>
       <button class="btn" data-act="robloxSave" ${busy || !studioOk() ? 'disabled' : ''}>${S.robloxBusy === 'save' ? 'Saving…' : 'Save to Roblox'}</button>
@@ -790,7 +889,7 @@ function brainstormView() {
   const p = S.project;
   const msgs = p.brainstorm || [];
   const busy = !!S.busy || S.run.running;
-  const chat = msgs.map((m) => `<div class="msg ${m.role === 'user' ? 'user' : 'agent'} ${m.error ? 'err' : ''}">${m.role === 'user' ? esc(m.text) : `<div class="md">${md(m.text)}</div>`}</div>`).join('');
+  const chat = msgs.map((m) => `<div class="msg ${m.role === 'user' ? 'user' : 'agent'} ${m.error ? 'err' : ''}">${m.role === 'user' ? `${esc(m.text)}${copyBtn(m.text)}` : `<div class="md">${md(m.text)}</div>`}</div>`).join('');
   return `<div class="tag">Step 00 · Brainstorm</div>
     <div class="row"><div class="h1 grow">Brainstorm your game with the AI.</div>
       <button class="btn ghost" data-act="step" data-step="interview">Prefer a guided interview →</button></div>
@@ -1011,7 +1110,7 @@ function buildView() {
 
 function tweakView() {
   const p = S.project;
-  const msgs = (p.tweaks || []).map((m) => `<div class="msg ${m.role} ${m.error ? 'err' : ''}">${m.role === 'user' ? `<span class="mono small" style="opacity:.7">${m.mode === 'ask' ? 'ASK' : 'CHANGE'} · </span>` : ''}${esc(m.text)}</div>`).join('');
+  const msgs = (p.tweaks || []).map((m) => `<div class="msg ${m.role} ${m.error ? 'err' : ''}">${m.role === 'user' ? `<span class="mono small" style="opacity:.7">${m.mode === 'ask' ? 'ASK' : 'CHANGE'} · </span>` : ''}${esc(m.text)}${m.role === 'user' ? copyBtn(m.text) : ''}</div>`).join('');
   const ask = S.leadMode === 'ask';
   return `<div class="tag">Step 08 · Lead</div>
     <div class="row"><div class="h1 grow">Ask the Lead anything.</div>
@@ -1031,17 +1130,41 @@ function tweakView() {
 }
 
 // ---------------- updates ----------------
-// Popup when a downloaded update is ready. "Later" hides it until the next update; it switches on the next start anyway.
+// Centered modal popup whenever a newer version is available, downloading, or ready to restart.
 function updatePopup() {
   const u = S.update;
-  if (!u || u.status !== 'ready' || !u.ready || S.updateDismissed === u.ready.version) return '';
+  if (!u || u.isSource) return '';
+  const info = u.ready || u.available;
+  const showable = ['available', 'downloading', 'ready', 'needs-installer'].includes(u.status);
+  if (!showable || !info || (S.updateDismissed === info.version && u.status !== 'downloading')) return '';
   const busy = S.run.running || !!S.job;
-  return `<div class="update-pop">
-    <div class="row"><div class="brick" style="transform:scale(.8)"></div><b class="grow">Bricksmith ${esc(u.ready.version)} is ready</b></div>
-    ${u.ready.notes ? `<div class="small muted up-notes">${esc(u.ready.notes).slice(0, 600)}</div>` : ''}
-    <div class="small muted">${busy ? 'Agents are working: restarting now pauses them, and they pick up where they stopped.' : 'Restart to switch, or keep working: it switches the next time Bricksmith opens.'}</div>
-    <div class="row" style="margin-top:10px;gap:8px"><span class="grow"></span><button class="btn ghost" data-act="updateLater">Later</button><button class="btn primary" data-act="updateRestart">Restart now</button></div>
-  </div>`;
+  const downloading = u.status === 'downloading';
+  const ready = u.status === 'ready';
+  const needsInst = u.status === 'needs-installer' || info.needsInstaller;
+  const pct = Math.max(0, Math.min(100, Number(u.progress || 0)));
+  const title = downloading
+    ? `Installing Bricksmith ${esc(info.version)}…`
+    : ready
+      ? `Bricksmith ${esc(info.version)} is ready`
+      : `New Update Available · v${esc(info.version)}`;
+  const btnLabel = downloading
+    ? `Installing (${pct}%)…`
+    : needsInst
+      ? 'Download New Installer ↗'
+      : ready
+        ? 'Restart & Install Now'
+        : 'Install New Update';
+  return `<div class="update-scrim"><div class="update-pop" data-stop="1">
+    <div class="row"><div class="brick" style="transform:scale(.85)"></div><div><div class="tag">Bricksmith Update</div><div class="up-title">${title}</div></div></div>
+    ${info.notes ? `<div class="up-notes">${esc(info.notes).slice(0, 800)}</div>` : ''}
+    ${downloading ? `<div class="update-prog"><div style="width:${pct}%"></div></div><div class="small muted">Downloading and verifying update (${pct}%)… Bricksmith will restart automatically.</div>` : ''}
+    ${!downloading ? `<div class="small muted">${needsInst ? 'This update requires the latest full installer.' : busy ? 'Agents are working: installing pauses them and resumes where they left off.' : 'Click Install New Update to download and switch to the latest version automatically.'}</div>` : ''}
+    ${u.error && !needsInst ? `<div class="notice bad">${esc(u.error)}</div>` : ''}
+    <div class="row" style="margin-top:4px;gap:8px"><span class="grow"></span>
+      ${downloading ? '' : '<button class="btn ghost" data-act="updateLater">Later</button>'}
+      <button class="btn primary" data-act="updateInstall" ${downloading ? 'disabled' : ''}>${btnLabel}</button>
+    </div>
+  </div></div>`;
 }
 
 function skillsCard() {
@@ -1081,107 +1204,266 @@ function vaultHelpBox() {
 
 function updatesCard() {
   const u = S.update || {};
-  const st = { idle: 'Waiting for the first check…', off: 'Not set up yet.', checking: 'Checking…', downloading: `Downloading ${u.latest}…`, current: 'You have the latest version.', ready: `Version ${u.ready?.version} is downloaded: restart to switch.`, error: u.error, 'needs-installer': u.error }[u.status] || '';
+  const st = {
+    idle: 'Waiting for first check…',
+    off: 'Updates not configured.',
+    checking: 'Checking for updates…',
+    available: `New update v${u.available?.version || u.latest} is available!`,
+    downloading: `Downloading v${u.latest} (${u.progress || 0}%)…`,
+    current: 'You are on the latest version.',
+    ready: `Version ${u.ready?.version} is ready — click Install to restart.`,
+    error: u.error,
+    'needs-installer': u.error,
+  }[u.status] || '';
+  const canInstall = ['available', 'ready', 'needs-installer'].includes(u.status);
   return `<div class="prov">
-    <div class="prov-head"><span class="dot ${u.status === 'error' || u.status === 'needs-installer' ? 'bad' : u.status === 'ready' ? 'warn' : 'ok'}"></span><span class="pn">Updates</span><span class="tag">v${esc(u.version || '')}${u.from === 'update' ? ' (updated)' : ''}</span></div>
+    <div class="prov-head"><span class="dot ${u.status === 'error' || u.status === 'needs-installer' ? 'bad' : canInstall ? 'warn' : 'ok'}"></span><span class="pn">App Updates</span><span class="tag">v${esc(u.version || '')}${u.from === 'update' ? ' (updated)' : ''}</span></div>
     ${u.isSource
-      ? `<p class="muted small" style="margin:0 0 8px">This is your <b>main copy</b> (the source folder). Changes made here go to every other device when you publish an update; they download it automatically and show a popup.</p>
-         <div class="field"><label>What's new (shown in the popup)</label><textarea class="input" rows="3" data-key="updateNotes" data-bind="updateNotes" placeholder="e.g. Faster build plans, remote control works on any Wi-Fi">${esc(S.drafts.updateNotes || '')}</textarea></div>
+      ? `<p class="muted small" style="margin:0 0 8px">This is your <b>main copy</b> (the source folder). Changes made here go to every other device when you publish an update.</p>
+         <div class="field"><label>What's new (shown in the update popup)</label><textarea class="input" rows="3" data-key="updateNotes" data-bind="updateNotes" placeholder="e.g. Faster build plans, one-click OpenCode install">${esc(S.drafts.updateNotes || '')}</textarea></div>
          <div class="row" style="gap:8px"><span class="muted small grow">${u.repo ? `Publishes to github.com/${esc(u.repo)}` : 'First publish sets up the update repository.'}</span><button class="btn primary" data-act="publishUpdate" ${S.publishing ? 'disabled' : ''}>${S.publishing ? 'Publishing…' : 'Publish update'}</button></div>
-         ${u.publishLog ? `<pre class="small" style="white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--bg-deep);padding:8px;border:2px solid var(--edge);margin-top:8px">${esc(u.publishLog)}</pre>` : ''}`
-      : `<p class="muted small" style="margin:0 0 8px">Bricksmith updates itself: it checks a little after it opens and every 3 hours, downloads new versions in the background, and asks you to restart.</p>
-         <div class="field"><label>GitHub access code for private updates ${S.settings?.hasUpdateToken ? '(saved)' : ''}</label><div class="row" style="gap:6px"><input class="input grow" type="password" placeholder="${S.settings?.hasUpdateToken ? '••••••••' : 'github_pat_…'}" data-key="updateToken" data-bind="updateToken"/><button class="btn tiny" data-act="saveUpdateToken">Save</button></div></div>
-         <div class="row" style="gap:8px"><span class="small grow">${esc(st)}</span><button class="btn tiny" data-act="updateCheck">Check now</button>${u.status === 'ready' ? '<button class="btn tiny primary" data-act="updateRestart">Restart now</button>' : ''}</div>`}
+         ${u.publishLog ? `<pre class="cli-log">${esc(u.publishLog)}</pre>` : ''}`
+      : `<p class="muted small" style="margin:0 0 10px">Bricksmith checks for updates automatically when it starts and shows a popup when a new version is ready.</p>
+         <div class="row" style="gap:8px"><span class="small grow">${esc(st)}</span>
+           <button class="btn tiny" data-act="updateCheck" ${u.status === 'checking' || u.status === 'downloading' ? 'disabled' : ''}>Check for updates</button>
+           ${canInstall ? `<button class="btn tiny primary" data-act="updateInstall">${u.status === 'ready' ? 'Restart & Install' : 'Install New Update'}</button>` : ''}
+         </div>
+         <details class="adv-details"><summary>Private repo access token (optional)</summary>
+           <div class="field"><label>GitHub access code ${S.settings?.hasUpdateToken ? '(saved)' : ''}</label><div class="row" style="gap:6px"><input class="input grow" type="password" value="${esc(S.drafts.updateToken || '')}" placeholder="${S.settings?.hasUpdateToken ? '•••••••• (paste to replace)' : 'github_pat_…'}" data-key="updateToken" data-bind="updateToken"/><button class="btn tiny" data-act="saveUpdateToken">Save</button></div></div>
+         </details>`}
+  </div>`;
+}
+
+let aiUsage = null, aiUsageAt = 0;
+function aiLeftBar() {
+  if (Date.now() - aiUsageAt > 60000) {
+    aiUsageAt = Date.now();
+    api.invoke('ai:usage').then((u) => { aiUsage = u; render(); }).catch(() => {});
+  }
+  if (!aiUsage?.ok || aiUsage.leftPct == null) return '';
+  const p = aiUsage.leftPct, when = aiUsage.resetsAt ? new Date(aiUsage.resetsAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  return `<div class="field"><label>This month's AI${aiUsage.plan ? ` (${esc(aiUsage.plan)})` : ''}: ${p}% left${when ? ` · refills ${esc(when)}` : ''}</label>
+    <div style="height:10px;background:var(--deep, #1a1714);border:1px solid var(--line, #444)"><div style="height:100%;width:${p}%;background:${p > 20 ? 'var(--ok, #7ac143)' : 'var(--bad, #e5533d)'}"></div></div>
+    <p class="muted small" style="margin:4px 0 0">${p > 20 ? '' : 'Running low: switch to <b>Make more</b> below to stretch it.'}</p></div>`;
+}
+
+function providerCard(pv, s) {
+  const cfg = s.providers[pv.id] || {};
+  const lockedFree = pv.id === 'bricksmithAi' && S.account?.enforced && S.account?.entitlements?.bricksmithAi === false;
+  if (lockedFree) {
+    return `<div class="prov"><div class="prov-head"><span class="dot warn"></span><span class="pn">${pv.name}</span><span class="stamp wait">paid plans</span></div>
+      <p class="muted small" style="margin:0 0 10px">On the <b>Free</b> plan, connect your own AI below (OpenCode, Claude, ChatGPT, Gemini, or any API key). Upgrade to Starter (\$4.99/mo) or higher to include Bricksmith AI automatically.</p>
+      <div class="row"><button class="btn tiny primary" data-act="accOpenSite" data-path="/pricing.html">Upgrade for Bricksmith AI →</button></div></div>`;
+  }
+  const active = s.activeProvider === pv.id;
+  const ready = providerReady(pv.id);
+  const detected = pv.id === 'claudeCli' ? S.detect.claude : pv.id === 'codexCli' ? S.detect.codex : pv.id === 'geminiCli' ? S.detect.gemini : pv.id === 'opencodeCli' ? S.detect.opencode : null;
+  const installing = !!S.cliInstalling[pv.id];
+  const cliLog = S.cliLogs[pv.id] || '';
+  const opts = [...new Set([...(pv.models || []), ...(S.models[pv.id] || [])])];
+  const dl = `dl-${pv.id}`;
+
+  let body = '';
+  if (pv.kind === 'cli') {
+    body = `
+      <div class="row" style="gap:8px;margin-bottom:8px">
+        <span class="small mono grow">${detected ? `<span style="color:var(--ok)">Connected: ${esc(detected)}</span>` : '<span style="color:var(--bad)">Not installed yet</span>'}</span>
+        <button class="btn tiny ghost" data-act="recheckCli" data-id="${pv.id}">Re-check</button>
+      </div>
+      <div class="row" style="gap:6px;margin-bottom:8px">
+        ${!detected ? `<button class="btn tiny primary" data-act="installCli" data-id="${pv.id}" ${installing ? 'disabled' : ''}>${installing ? 'Installing…' : esc(pv.installLabel || 'Download & Connect')}</button>` : ''}
+        ${detected ? `<button class="btn tiny primary" data-act="loginCli" data-id="${pv.id}">${esc(pv.loginLabel || 'Sign in / Connect')}</button>` : ''}
+        ${detected ? `<button class="btn tiny" data-act="testProv" data-id="${pv.id}">Test connection</button>` : ''}
+        ${detected && ['opencodeCli', 'geminiCli'].includes(pv.id) ? `<button class="btn tiny ghost" data-act="fetchModels" data-id="${pv.id}">Fetch models</button>` : ''}
+      </div>
+      ${cliLog ? `<pre class="cli-log">${esc(cliLog)}</pre>` : ''}
+      ${pv.steps ? `<details class="adv-details" ${!detected ? 'open' : ''}><summary>How to connect ${esc(pv.name)}</summary><div class="cli-guide"><ol>${pv.steps.map((st) => `<li>${st}</li>`).join('')}</ol></div></details>` : ''}`;
+  } else if (pv.kind === 'local') {
+    const loc = S.detect.local || {};
+    const localModels = [...new Set([...(loc.models || []), ...(S.models.localAi || []), ...(pv.models || [])])];
+    const baseUrl = cfg.baseUrl || loc.baseUrl || 'http://127.0.0.1:11434/v1';
+    body = `
+      <div class="row" style="gap:8px;margin-bottom:10px">
+        <span class="small mono grow">${loc.ok ? `<span style="color:var(--ok)">Detected: ${esc(loc.label || loc.kind || 'Local server')}</span>` : '<span style="color:var(--muted)">Not detected yet — start Ollama or LM Studio, then click Auto-detect</span>'}</span>
+        <button class="btn tiny primary" data-act="detectLocal">Auto-detect</button>
+      </div>
+      <div class="row" style="gap:6px;margin-bottom:10px">
+        <button class="btn tiny ghost" data-act="localPreset" data-url="http://127.0.0.1:11434/v1">Ollama (:11434)</button>
+        <button class="btn tiny ghost" data-act="localPreset" data-url="http://127.0.0.1:1234/v1">LM Studio (:1234)</button>
+        <button class="btn tiny" data-act="testProv" data-id="localAi">Test connection</button>
+        <button class="btn tiny ghost" data-act="fetchModels" data-id="localAi">Fetch models</button>
+      </div>
+      <div class="field"><label>Local server URL (OpenAI-compatible /v1)</label>
+        <input class="input" value="${esc(baseUrl)}" data-key="local-url" data-bind="localBaseUrl" placeholder="http://127.0.0.1:11434/v1" /></div>
+      <div class="grid2" style="gap:10px;margin-top:8px">
+        <div class="field"><label>Top coding model</label><input class="input" list="${dl}" value="${esc(cfg.smartModel || '')}" data-key="sm-localAi-main" data-bind="model" data-prov="localAi" data-tier="smartModel" placeholder="qwen2.5-coder:14b" /></div>
+        <div class="field"><label>Fast model</label><input class="input" list="${dl}" value="${esc(cfg.fastModel || '')}" data-key="fm-localAi-main" data-bind="model" data-prov="localAi" data-tier="fastModel" placeholder="qwen2.5-coder:7b" /></div>
+      </div>
+      <details class="adv-details"><summary>Quick setup (Ollama / LM Studio)</summary><div class="cli-guide"><ol>
+        <li>Install <b>Ollama</b> (<code>ollama.com</code>) or <b>LM Studio</b> (<code>lmstudio.ai</code>).</li>
+        <li>Pull a strong coding model: <code>ollama pull qwen2.5-coder:14b</code> (or <code>qwen2.5-coder:7b</code> for 8 GB RAM).</li>
+        <li>Click <b>Auto-detect</b> and <b>Use this</b> — Bricksmith builds games 100% locally for $0.</li>
+      </ol></div></details>`;
+    if (localModels.length) opts.push(...localModels.filter((m) => !opts.includes(m)));
+  } else {
+    const modes = [['more', 'Make more', 'Fastest AI everywhere. Your monthly AI goes the furthest.'], ['balanced', 'Balanced', 'Smart AI plans and fixes, fast AI builds. Recommended.'], ['best', 'Best quality', 'Smartest AI your plan includes, everywhere. Uses your monthly AI faster.']];
+    const mode = cfg.mode || 'balanced';
+    body = `
+      ${pv.id === 'bricksmithAi' && cfg.hasKey ? aiLeftBar() : ''}
+      ${pv.id === 'bricksmithAi' ? `<div class="field"><label>AI mode</label><div class="row" style="gap:6px;flex-wrap:wrap">${modes.map(([id, label]) => `<button class="btn tiny ${mode === id ? 'primary' : ''}" data-act="setAiMode" data-mode="${id}">${label}</button>`).join('')}</div>
+        <p class="muted small" style="margin:6px 0 10px">${esc(modes.find((m) => m[0] === mode)[2])} Switch any time.</p></div>` : ''}
+      ${pv.keyHelp ? `<div class="small muted" style="margin-bottom:8px">${esc(pv.keyHelp)} ${pv.keyUrl ? `<button class="btn tiny ghost" style="margin-left:4px" data-act="openUrl" data-url="${esc(pv.keyUrl)}">Get API key ↗</button>` : ''}</div>` : ''}
+      <div class="field"><label>${esc(pv.keyLabel || 'API key')} ${cfg.hasKey ? '(saved, encrypted)' : ''}</label>
+        <div class="row"><input class="input grow" type="password" value="${esc(keyDrafts[pv.id] || '')}" placeholder="${cfg.hasKey ? '••••••••  (paste to replace)' : 'Paste key here'}" data-key="key-${pv.id}" data-bind="keyDraft" data-prov="${pv.id}" />
+        <button class="btn tiny primary" data-act="saveKey" data-id="${pv.id}">Save</button>${cfg.hasKey ? `<button class="btn tiny ghost" data-act="clearKey" data-id="${pv.id}">Remove</button>` : ''}</div></div>
+      <div class="row" style="gap:6px;margin-top:8px">
+        <button class="btn tiny" data-act="testProv" data-id="${pv.id}" ${cfg.hasKey ? '' : 'disabled'}>Test connection</button>
+        ${['openai', 'gemini', 'openrouter', 'anthropic'].includes(pv.id) ? `<button class="btn tiny ghost" data-act="fetchModels" data-id="${pv.id}" ${cfg.hasKey ? '' : 'disabled'}>Fetch models</button>` : ''}
+      </div>`;
+  }
+
+  return `<div class="prov ${active ? 'active' : ''}">
+    <div class="prov-head">
+      <span class="dot ${ready ? 'ok' : 'bad'}"></span>
+      <span class="pn">${pv.name}</span>
+      ${active ? '<span class="stamp run">in use</span>' : `<button class="btn tiny" data-act="setActive" data-id="${pv.id}">Use this</button>`}
+    </div>
+    <p class="muted small" style="margin:0 0 10px">${pv.note}</p>
+    ${body}
+    <datalist id="${dl}">${opts.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
+    <details class="adv-details"><summary>Model overrides (optional)</summary>
+      <div class="grid2" style="gap:10px">
+        <div class="field"><label>Top model</label><input class="input" list="${dl}" value="${esc(cfg.smartModel || '')}" data-key="sm-${pv.id}" data-bind="model" data-prov="${pv.id}" data-tier="smartModel" placeholder="provider default" /></div>
+        <div class="field"><label>Fast model</label><input class="input" list="${dl}" value="${esc(cfg.fastModel || '')}" data-key="fm-${pv.id}" data-bind="model" data-prov="${pv.id}" data-tier="fastModel" placeholder="same as top" /></div>
+      </div>
+    </details>
   </div>`;
 }
 
 function settingsModal() {
   const s = S.settings;
-  const cards = PROVIDERS.filter((pv) => !(S.account?.friendEdition && pv.id === 'bricksmithAi')).map((pv) => {
-    const cfg = s.providers[pv.id] || {};
-    const active = s.activeProvider === pv.id;
-    const detected = pv.id === 'claudeCli' ? S.detect.claude : pv.id === 'codexCli' ? S.detect.codex : pv.id === 'geminiCli' ? S.detect.gemini : pv.id === 'opencodeCli' ? S.detect.opencode : null;
-    const opts = [...new Set([...(pv.models || []), ...(S.models[pv.id] || [])])];
-    const dl = `dl-${pv.id}`;
-    return `<div class="prov ${active ? 'active' : ''}">
-      <div class="prov-head"><span class="dot ${providerReady(pv.id) ? 'ok' : 'bad'}"></span><span class="pn">${pv.name}</span>
-        ${active ? '<span class="stamp run">in use</span>' : `<button class="btn tiny" data-act="setActive" data-id="${pv.id}">Use this</button>`}</div>
-      <p class="muted small" style="margin:0 0 10px">${pv.note}</p>
-      ${pv.kind === 'cli' ? `<div class="small mono" style="margin-bottom:10px">${detected ? 'Found: ' + esc(detected) : '<span style="color:var(--bad)">CLI not found on PATH</span>'}</div>` : `
-        <div class="field"><label>${esc(pv.keyLabel || 'API key')} ${cfg.hasKey ? '(saved, encrypted)' : ''}</label>
-          <div class="row"><input class="input grow" type="password" placeholder="${cfg.hasKey ? '••••••••  (paste to replace)' : 'Paste key'}" data-key="key-${pv.id}" data-bind="keyDraft" data-prov="${pv.id}" />
-          <button class="btn tiny" data-act="saveKey" data-id="${pv.id}">Save</button>${cfg.hasKey ? `<button class="btn tiny ghost" data-act="clearKey" data-id="${pv.id}">Remove</button>` : ''}</div></div>`}
-      <datalist id="${dl}">${opts.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
-      <div class="grid2" style="gap:10px">
-        <div class="field"><label>Top model (design, architecture, hard systems)</label><input class="input" list="${dl}" value="${esc(cfg.smartModel || '')}" data-key="sm-${pv.id}" data-bind="model" data-prov="${pv.id}" data-tier="smartModel" placeholder="provider default" /></div>
-        <div class="field"><label>Fast model (simple tasks)</label><input class="input" list="${dl}" value="${esc(cfg.fastModel || '')}" data-key="fm-${pv.id}" data-bind="model" data-prov="${pv.id}" data-tier="fastModel" placeholder="same as top" /></div>
-      </div>
-      <div class="row"><button class="btn tiny" data-act="testProv" data-id="${pv.id}">Test connection</button>${['openai', 'gemini', 'openrouter', 'anthropic', 'opencodeCli', 'geminiCli'].includes(pv.id) ? `<button class="btn tiny ghost" data-act="fetchModels" data-id="${pv.id}">Fetch model list</button>` : ''}</div>
-    </div>`;
-  }).join('');
-  return `<div class="scrim" data-act="closeSettingsScrim"><div class="modal" data-stop="1">
-    <div class="modal-head"><div class="h2">Settings & AI accounts</div><button class="btn tiny" data-act="closeSettings">Close</button></div>
-    <div class="modal-body">
-      <div class="h2">Usage profile</div>
-      <div class="seg" style="margin-bottom:8px">${PROFILES.map((x) => `<button class="${s.profile === x.id ? 'on' : ''}" data-act="profile" data-id="${x.id}">${x.name}</button>`).join('')}</div>
-      <p class="muted small" style="margin:0 0 16px">${esc(PROFILES.find((x) => x.id === s.profile)?.text || '')}</p>
-      <div class="row" style="margin-bottom:18px">
-        <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="reviewPass" ${s.reviewPass ? 'checked' : ''}/> Code review pass</label>
-        <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="polishPass" ${s.polishPass ? 'checked' : ''}/> Polish pass (sound, juice, onboarding)</label>
-        <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="playtesterPass" ${s.playtesterPass ? 'checked' : ''}/> Playtester agent plays the finished game</label>
-        <label class="row small">Fix attempts per playtest <input class="input" style="width:64px" type="number" min="0" max="5" value="${s.maxFixAttempts}" data-act-change="fixAttempts" /></label>
-      </div>
-      <div style="margin-bottom:18px">${updatesCard()}</div>
-      <div class="grid2" style="margin-bottom:18px">
-        <div class="prov">
-          <div class="prov-head"><span class="dot ${S.phone.url ? 'ok' : 'bad'}"></span><span class="pn">Remote control (MacBook / phone)</span><label class="row small"><input type="checkbox" data-act-change="phone" ${s.phone?.enabled ? 'checked' : ''}/> On</label></div>
-          <p class="muted small" style="margin:0 0 8px">Control Bricksmith from your MacBook, phone or any browser on the same Wi-Fi: see what the AI is writing, approve and build, pause or stop, brainstorm, ask and change. Open the link below in Safari or Chrome on the Mac (or scan the code with your phone). The link is private; Windows may ask to allow network access the first time. The Bricksmith Mac app can open it too: Connect to my PC.</p>
-          ${S.phone.url ? `<label class="row small" style="margin-bottom:6px"><input type="checkbox" data-act-change="phoneInternet" ${s.phone?.internet ? 'checked' : ''}/> <b>Works on any Wi-Fi</b>&nbsp;(private internet link through Cloudflare; free, no account)</label>` : ''}
-          ${S.phone.url && s.phone?.internet ? internetLinkBox() : ''}
-          ${S.phone.url ? `<div class="row" style="gap:6px;margin-bottom:8px"><button class="btn tiny" data-act="copyRemote">Copy Wi-Fi link</button><button class="btn tiny ghost" data-act="newRemoteLink" title="Old links stop working">New link</button></div>` : ''}
-          ${S.phone.url ? `<div class="row"><img src="${S.phone.qr}" width="120" height="120" style="border:2px solid var(--edge)"/><div class="mono small" style="word-break:break-all">${esc(S.phone.url)}</div></div>` : ''}
+  const tab = S.settingsTab || 'ai';
+  const tabs = [
+    { id: 'ai', label: 'AI Models' },
+    { id: 'build', label: 'Build & Quality' },
+    { id: 'studio', label: 'Studio & 3D' },
+    { id: 'skills', label: 'Skills & Remote' },
+    { id: 'account', label: 'Account & Updates' },
+  ];
+
+  let body = '';
+  if (tab === 'ai') {
+    const activeId = s.activeProvider;
+    const activeProv = PROVIDERS.find((p) => p.id === activeId);
+    const activeReady = providerReady(activeId);
+    const visibleProvs = PROVIDERS.filter((pv) => !(S.account?.friendEdition && pv.id === 'bricksmithAi'));
+    const includedCards = visibleProvs.filter((p) => p.group === 'included').map((p) => providerCard(p, s)).join('');
+    const cliCards = visibleProvs.filter((p) => p.group === 'cli').map((p) => providerCard(p, s)).join('');
+    const localCards = visibleProvs.filter((p) => p.group === 'local').map((p) => providerCard(p, s)).join('');
+    const apiCards = visibleProvs.filter((p) => p.group === 'api').map((p) => providerCard(p, s)).join('');
+    body = `
+      <div class="active-ai-banner ${activeReady ? '' : 'bad'}">
+        <span class="dot ${activeReady ? 'ok' : 'bad'}"></span>
+        <div class="grow">
+          <div><b>Active AI:</b> ${esc(activeProv?.name || activeId || 'None')}</div>
+          <div class="small muted">${activeReady ? 'Ready to build games.' : 'Not connected yet — follow the steps on a provider below, then click Test connection.'}</div>
         </div>
-        <div class="prov">
-          <div class="prov-head"><span class="pn">Playbook lessons</span><span class="mono small">${S.lessons ? S.lessons.split('\n').filter(Boolean).length : 0} learned</span></div>
-          <p class="muted small" style="margin:0 0 8px">After every build, a short retrospective writes general lessons from what broke. Every future agent reads them, so each game makes the next one better.</p>
-          ${S.lessons ? `<details><summary class="small muted" style="cursor:pointer">Show lessons</summary><div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(S.lessons)}</div></details>` : ''}
-          <div class="field" style="margin-top:10px"><label>OpenAI image model (icons)</label><input class="input" value="${esc(s.imageModel || 'gpt-image-1')}" data-key="imgModel" data-bind="imageModel"/></div>
+        ${activeReady ? `<button class="btn tiny" data-act="testProv" data-id="${esc(activeId)}">Test active AI</button>` : ''}
+      </div>
+      ${includedCards ? `<div class="sect-title">Included with paid plans</div><div style="margin-bottom:14px">${includedCards}</div>` : ''}
+      <div class="sect-title">Use your own AI subscription (1-click install)</div>
+      <div class="grid2" style="margin-bottom:14px">${cliCards}</div>
+      <div class="sect-title">Run locally for free (Ollama / LM Studio)</div>
+      <div style="margin-bottom:14px">${localCards}</div>
+      <div class="sect-title">Or paste your own API key</div>
+      <div class="grid2">${apiCards}</div>
+      <p class="muted small" style="margin-top:14px">API keys are encrypted on this computer and only sent directly to the provider you choose.</p>`;
+  } else if (tab === 'build') {
+    body = `
+      <div class="prov" style="margin-bottom:14px">
+        <div class="prov-head"><span class="pn">Usage profile</span></div>
+        <div class="seg" style="margin-bottom:8px">${PROFILES.map((x) => `<button class="${s.profile === x.id ? 'on' : ''}" data-act="profile" data-id="${x.id}">${x.name}</button>`).join('')}</div>
+        <p class="muted small" style="margin:0">${esc(PROFILES.find((x) => x.id === s.profile)?.text || '')}</p>
+      </div>
+      <div class="prov" style="margin-bottom:14px">
+        <div class="prov-head"><span class="pn">Quality & testing passes</span></div>
+        <div style="display:grid;gap:10px">
+          <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="reviewPass" ${s.reviewPass ? 'checked' : ''}/> Code review pass (catches bugs before finishing)</label>
+          <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="polishPass" ${s.polishPass ? 'checked' : ''}/> Polish pass (sound, juice, onboarding)</label>
+          <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="playtesterPass" ${s.playtesterPass ? 'checked' : ''}/> Playtester agent plays the finished game</label>
+          <label class="row small">Fix attempts per playtest <input class="input" style="width:68px" type="number" min="0" max="5" value="${s.maxFixAttempts}" data-act-change="fixAttempts" /></label>
         </div>
       </div>
-      <div style="margin-bottom:18px">${skillsCard()}</div>
-      <div class="h2">AI accounts</div>
-      <div class="grid2">${cards}</div>
-      <hr class="sep" />
+      <div class="prov">
+        <div class="prov-head"><span class="pn">Playbook lessons & icons</span><span class="mono small">${S.lessons ? S.lessons.split('\n').filter(Boolean).length : 0} learned</span></div>
+        <p class="muted small" style="margin:0 0 8px">After every build, Bricksmith writes down general lessons from what broke so future games are stronger.</p>
+        ${S.lessons ? `<details class="adv-details"><summary>Show learned lessons</summary><div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(S.lessons)}</div></details>` : ''}
+        <div class="field" style="margin-top:10px"><label>OpenAI image model (for game icons)</label><input class="input" value="${esc(s.imageModel || 'gpt-image-1')}" data-key="imgModel" data-bind="imageModel"/></div>
+      </div>`;
+  } else if (tab === 'studio') {
+    body = `
       <div class="grid2">
+        <div class="prov">
+          <div class="prov-head"><span class="dot ${S.studio.selected ? 'ok' : 'bad'}"></span><span class="pn">Roblox Studio</span><button class="btn tiny" data-act="studioLaunch">${S.studio.selected ? 'Reconnect' : 'Open & connect'}</button></div>
+          <label class="row small" style="margin-bottom:8px"><input type="checkbox" data-act-change="toggle" data-k="autoLaunchStudio" ${s.autoLaunchStudio ? 'checked' : ''}/> Open Studio automatically when agents need it</label>
+          <p class="muted small">Connects through Roblox Studio MCP. Keep "Studio as MCP server" enabled in Studio's Assistant settings.</p>
+          ${S.project && S.page === 'project' ? `<div class="lbl" style="margin-top:8px">This game's place</div>
+            <div class="small mono" style="margin:4px 0 8px;word-break:break-all">${S.project.place ? (S.project.place.kind === 'cloud' ? `Published place ${esc(S.project.place.placeId)}` : esc(S.project.place.path)) : 'Auto (uses open place or creates a Baseplate)'}</div>
+            <div class="row"><button class="btn tiny" data-act="pickPlaceFile">Use a .rbxl file…</button>${S.project.place ? '<button class="btn tiny ghost" data-act="resetPlace">Reset</button>' : ''}</div>
+            <div class="row" style="margin-top:8px"><input class="input grow" placeholder="or published game link / place id" data-key="cloudPlace" data-bind="cloudPlace" value="${esc(S.drafts.cloudPlace)}"/><button class="btn tiny" data-act="setCloudPlace">Use</button></div>` : ''}
+          <details class="adv-details"><summary>Advanced Studio path</summary>
+            <div class="field"><label>StudioMCP.exe path (blank = auto-detect)</label><input class="input" value="${esc(s.studioMcpPath || '')}" data-key="studioPath" data-bind="studioPath" placeholder="%LOCALAPPDATA%\\Roblox\\Versions\\…\\StudioMCP.exe" /></div>
+          </details>
+        </div>
+        <div class="prov">
+          <div class="prov-head"><span class="dot ${S.blender.connected ? 'ok' : 'bad'}"></span><span class="pn">Blender 3D</span><button class="btn tiny" data-act="blenderLaunch">${S.blender.connected ? 'Connected' : 'Open & connect'}</button></div>
+          <label class="row small" style="margin-bottom:6px"><input type="checkbox" data-act-change="toggle" data-k="blenderEnabled" ${s.blenderEnabled !== false ? 'checked' : ''}/> Let agents model 3D assets in Blender</label>
+          <label class="row small" style="margin-bottom:8px"><input type="checkbox" data-act-change="toggle" data-k="autoLaunchBlender" ${s.autoLaunchBlender ? 'checked' : ''}/> Open Blender automatically when needed</label>
+          ${S.blender.help ? `<div class="notice">${esc(S.blender.help)}</div>` : ''}
+          ${S.mcpCheck ? `<div class="checks small">
+            <div><span class="dot ${S.mcpCheck.mcpEnabled === false ? 'bad' : 'ok'}"></span> Studio MCP: ${S.mcpCheck.mcpEnabled === false ? 'off — ' + esc(S.mcpCheck.mcpSteps) : S.mcpCheck.mcpEnabled ? 'on' : 'not detected yet'}</div>
+            <div><span class="dot ${S.mcpCheck.uploadsApproved ? 'ok' : 'warn'}"></span> Model uploads: ${S.mcpCheck.uploadsApproved ? 'folder approved' : 'needs one-time OK — ' + esc(S.mcpCheck.uploadSteps)}</div>
+          </div>` : ''}
+          ${S.mcpCheck && !S.mcpCheck.uploadsApproved ? `<div class="row" style="gap:8px;margin:6px 0 8px"><div class="small mono grow" style="word-break:break-all">${esc(s.projectsDir)}</div><button class="btn tiny" data-act="copyProjectsDir">Copy path</button></div>` : ''}
+          <div class="small mono" style="margin-top:6px">${esc(S.blender.connected ? `Blender ${S.blender.version}` : S.blender.exe ? 'Found: ' + S.blender.exe : 'Blender not found')}</div>
+          <details class="adv-details"><summary>Advanced Blender path &amp; log</summary>
+            <div class="field"><label>blender.exe path (blank = auto-detect)</label><input class="input" value="${esc(s.blenderPath || '')}" data-key="blenderPath" data-bind="blenderPath" placeholder="C:\\Program Files\\Blender Foundation\\Blender\\blender.exe"/></div>
+            <button class="btn tiny ghost" style="margin-top:6px" data-act="blenderLogShow">Show bridge log</button>
+            ${S.blenderLog ? `<pre class="cli-log">${esc(S.blenderLog)}</pre>` : ''}
+          </details>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:12px">Projects folder: <span class="mono">${esc(s.projectsDir)}</span></p>`;
+  } else if (tab === 'skills') {
+    body = `
+      <div style="margin-bottom:14px">${skillsCard()}</div>
       <div class="prov">
-        <div class="prov-head"><span class="dot ${S.studio.selected ? 'ok' : 'bad'}"></span><span class="pn">Roblox Studio</span><button class="btn tiny" data-act="studioLaunch">${S.studio.selected ? 'Reconnect' : 'Open & connect'}</button></div>
-        <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="autoLaunchStudio" ${s.autoLaunchStudio ? 'checked' : ''}/> Open Studio automatically when agents need it</label>
-        <p class="muted small">Connects through Roblox's own Studio MCP. Keep "Studio as MCP server" enabled in Studio's Assistant settings.</p>
-        ${S.project && S.page === 'project' ? `<div class="lbl" style="margin-top:8px">This game's place</div>
-          <div class="small mono" style="margin:4px 0 8px;word-break:break-all">${S.project.place ? (S.project.place.kind === 'cloud' ? `Published place ${esc(S.project.place.placeId)}` : esc(S.project.place.path)) : 'Auto: uses the place open in Studio, or creates a new Baseplate file for this game'}</div>
-          <div class="row"><button class="btn tiny" data-act="pickPlaceFile">Use a .rbxl file…</button>${S.project.place ? '<button class="btn tiny ghost" data-act="resetPlace">Reset</button>' : ''}</div>
-          <div class="row" style="margin-top:8px"><input class="input grow" placeholder="or a published game link / place id" data-key="cloudPlace" data-bind="cloudPlace" value="${esc(S.drafts.cloudPlace)}"/><button class="btn tiny" data-act="setCloudPlace">Use</button></div>` : ''}
+        <div class="prov-head"><span class="dot ${S.phone.url ? 'ok' : 'bad'}"></span><span class="pn">Remote control (MacBook / phone)</span><label class="row small"><input type="checkbox" data-act-change="phone" ${s.phone?.enabled ? 'checked' : ''}/> On</label></div>
+        <p class="muted small" style="margin:0 0 8px">Control Bricksmith from your phone or MacBook browser on the same Wi-Fi (or anywhere with the internet link).</p>
+        ${S.phone.url ? `<label class="row small" style="margin-bottom:6px"><input type="checkbox" data-act-change="phoneInternet" ${s.phone?.internet ? 'checked' : ''}/> <b>Works on any Wi-Fi</b>&nbsp;(private Cloudflare link)</label>` : ''}
+        ${S.phone.url && s.phone?.internet ? internetLinkBox() : ''}
+        ${S.phone.url ? `<div class="row" style="gap:6px;margin-bottom:8px"><button class="btn tiny" data-act="copyRemote">Copy Wi-Fi link</button><button class="btn tiny ghost" data-act="newRemoteLink" title="Old links stop working">New link</button></div>` : ''}
+        ${S.phone.url ? `<div class="row"><img src="${S.phone.qr}" width="120" height="120" style="border:2px solid var(--edge)"/><div class="mono small" style="word-break:break-all">${esc(S.phone.url)}</div></div>` : ''}
+      </div>`;
+  } else if (tab === 'account') {
+    const u = S.account?.user;
+    body = `
+      <div class="prov" style="margin-bottom:14px">
+        <div class="prov-head"><span class="dot ${S.account?.unlocked ? 'ok' : 'warn'}"></span><span class="pn">Bricksmith Account</span><span class="tag">${esc(S.account?.plan || 'dev')}</span></div>
+        ${u ? `<p class="small" style="margin:0 0 10px">Signed in as <b>${esc(u.displayName || u.username)}</b> <span class="muted">(@${esc(u.username)}${u.email ? ' · ' + esc(u.email) : ''})</span></p>` : `<p class="muted small" style="margin:0 0 10px">Running in local developer mode.</p>`}
+        <div class="row" style="gap:8px">
+          <button class="btn tiny primary" data-act="accOpenSite" data-path="/account.html">Manage account on bricksmith.dev ↗</button>
+          <button class="btn tiny" data-act="accRefresh">Refresh plan</button>
+          ${u ? '<button class="btn tiny ghost" data-act="accLogout">Sign out</button>' : ''}
+        </div>
       </div>
-      <div class="prov">
-        <div class="prov-head"><span class="dot ${S.blender.connected ? 'ok' : 'bad'}"></span><span class="pn">Blender</span><button class="btn tiny" data-act="blenderLaunch">${S.blender.connected ? 'Connected' : 'Open & connect'}</button></div>
-        <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="blenderEnabled" ${s.blenderEnabled !== false ? 'checked' : ''}/> Let agents model 3D assets in Blender</label>
-        <label class="row small"><input type="checkbox" data-act-change="toggle" data-k="autoLaunchBlender" ${s.autoLaunchBlender ? 'checked' : ''}/> Open Blender automatically when needed</label>
-        <p class="muted small">Bricksmith opens Blender with its connection already switched on (port 9876, compatible with the blender-mcp add-on). Finished models go to Roblox through Studio's upload.</p>
-        ${S.blender.help ? `<div class="notice">${esc(S.blender.help)}</div>` : ''}
-        ${S.mcpCheck ? `<div class="checks small">
-          <div><span class="dot ${S.mcpCheck.mcpEnabled === false ? 'bad' : 'ok'}"></span> Studio MCP server: ${S.mcpCheck.mcpEnabled === false ? 'off. Bricksmith switches it on next time it opens Studio (it cannot while Studio is open). To do it now: ' + esc(S.mcpCheck.mcpSteps) : S.mcpCheck.mcpEnabled ? 'on' : 'unknown (Studio not set up yet)'}</div>
-          <div><span class="dot ${S.mcpCheck.uploadsApproved ? 'ok' : 'warn'}"></span> Model uploads: ${S.mcpCheck.uploadsApproved ? 'folder approved' : 'needs a one-time OK from you (Roblox does not let apps approve this themselves). ' + esc(S.mcpCheck.uploadSteps)}</div>
-        </div>` : ''}
-        ${S.mcpCheck && !S.mcpCheck.uploadsApproved ? `<div class="row" style="gap:8px;margin:6px 0 8px"><div class="small mono grow" style="word-break:break-all">${esc(s.projectsDir)}</div><button class="btn tiny" data-act="copyProjectsDir">Copy folder path</button></div>` : ''}
-        <div class="small mono">${esc(S.blender.connected ? `Blender ${S.blender.version} · ${S.blender.bridge || ''} bridge` : S.blender.exe ? 'Found: ' + S.blender.exe : 'Blender not found')}</div>
-        <div class="field" style="margin-top:8px"><label>blender.exe path (blank = auto-detect)</label><input class="input" value="${esc(s.blenderPath || '')}" data-key="blenderPath" data-bind="blenderPath" placeholder="C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe"/></div>
-        <button class="btn tiny ghost" data-act="blenderLogShow">Show bridge log</button>
-        ${S.blenderLog ? `<pre class="small" style="white-space:pre-wrap;max-height:140px;overflow:auto;background:var(--bg-deep);padding:8px;border:2px solid var(--edge)">${esc(S.blenderLog)}</pre>` : ''}
-      </div>
-      </div>
-      <div class="field" style="margin-top:14px"><label>StudioMCP.exe path (blank = auto-detect)</label><input class="input" value="${esc(s.studioMcpPath || '')}" data-key="studioPath" data-bind="studioPath" placeholder="%LOCALAPPDATA%\\Roblox\\Versions\\…\\StudioMCP.exe" /></div>
-      <p class="muted small">Projects are saved in <span class="mono">${esc(s.projectsDir)}</span>. API keys are encrypted with Windows DPAPI and never leave this computer except to the provider you chose.</p>
-    </div>
+      ${updatesCard()}`;
+  }
+
+  return `<div class="scrim" data-act="closeSettingsScrim"><div class="modal" data-stop="1">
+    <div class="modal-head"><div class="h2">Settings</div><button class="btn tiny" data-act="closeSettings">Close</button></div>
+    <div class="stabs">${tabs.map((t) => `<button class="stab ${tab === t.id ? 'on' : ''}" data-act="settingsTab" data-tab="${t.id}">${t.label}</button>`).join('')}</div>
+    <div class="modal-body">${body}</div>
   </div></div>`;
 }
 
@@ -1282,7 +1564,10 @@ const actions = {
     if (!msg || S.busy) return;
     S.drafts.brain = '';
     S.project.brainstorm = [...(S.project.brainstorm || []), { role: 'user', text: msg }];
-    await task('Thinking…', async () => { S.project = await api.invoke('brainstorm:send', S.pid, msg); });
+    await task('Thinking…', async () => {
+      try { S.project = await api.invoke('brainstorm:send', S.pid, msg); }
+      catch (e) { if (!S.drafts.brain) S.drafts.brain = msg; throw e; } // didn't go through: put it back in the box
+    });
   },
   async buildNow() {
     if (!confirm('Build now? The AI writes the design and plan from your brainstorm, then starts building in Roblox Studio (it opens Studio automatically).')) return;
@@ -1316,6 +1601,28 @@ const actions = {
     catch (e) { toast('Blender: ' + e.message, true); S.blender = await api.invoke('blender:status'); }
     render();
   },
+  async imageTo3D() {
+    if (!S.studio?.selected) return toast('Open a place in Roblox Studio first to use Image → 3D.', true);
+    toast('Pick a PNG or JPG image to turn into a 3D model…');
+    try {
+      const r = await api.invoke('studio:image-to-3d', { pid: S.project?.id || '' });
+      if (r?.canceled) return;
+      toast(`3D model generated from ${r.file || 'image'} in Roblox Studio!`);
+    } catch (e) {
+      toast('Image → 3D failed: ' + e.message, true);
+    }
+  },
+  async import3DFile() {
+    if (!S.studio?.selected) return toast('Open a place in Roblox Studio first to import a 3D file.', true);
+    toast('Pick a .blend, .fbx, .obj, or .glb file to import into Roblox Studio…');
+    try {
+      const r = await api.invoke('studio:import-3d-file', { pid: S.project?.id || '' });
+      if (r?.canceled) return;
+      toast(`Imported ${r.file || '3D model'} into Roblox Studio!`);
+    } catch (e) {
+      toast('Import 3D failed: ' + e.message, true);
+    }
+  },
   async pickPlaceFile() { try { S.project = await api.invoke('studio:pick-file', S.pid); render(); } catch (e) { toast(e.message, true); } },
   async setCloudPlace() {
     if (!S.drafts.cloudPlace.trim()) return toast('Paste the published game link or place id.', true);
@@ -1326,10 +1633,19 @@ const actions = {
   chip(d) { setAnswer(d.set, d.q, d.v, d.multi === '1'); },
   async settings() {
     S.settingsOpen = true;
-    refreshDetect();
     render();
-    try { [S.phone, S.lessons, S.mcpCheck] = await Promise.all([api.invoke('phone:get'), api.invoke('lessons:get'), api.invoke('studio:mcp-check')]); render(); } catch {}
-    try { S.skills = await api.invoke('skills:list'); render(); } catch {}
+    refreshDetect();
+    try {
+      const [phone, lessons, mcpCheck, skills] = await Promise.all([
+        api.invoke('phone:get').catch(() => S.phone),
+        api.invoke('lessons:get').catch(() => S.lessons),
+        api.invoke('studio:mcp-check').catch(() => S.mcpCheck),
+        api.invoke('skills:list').catch(() => S.skills),
+      ]);
+      const changed = JSON.stringify([phone, lessons, mcpCheck, skills]) !== JSON.stringify([S.phone, S.lessons, S.mcpCheck, S.skills]);
+      S.phone = phone; S.lessons = lessons; S.mcpCheck = mcpCheck; S.skills = skills;
+      if (changed) render();
+    } catch {}
   },
   async remoteOpen() {
     const url = (S.drafts.remoteUrl ?? S.settings?.lastRemote ?? '').trim();
@@ -1338,18 +1654,45 @@ const actions = {
     catch (e) { toast(e.message, true); }
   },
   async saveUpdateToken() {
-    const t = (S.drafts.updateToken || '').trim();
+    const domVal = document.querySelector('[data-key="updateToken"]')?.value || '';
+    const t = (S.drafts.updateToken || domVal).trim();
     if (!t) return toast('Paste the GitHub access code first.', true);
-    S.update = await api.invoke('update:token', t); S.drafts.updateToken = ''; S.settings = await api.invoke('settings:get'); render();
-    toast(S.update.error ? S.update.error : 'Saved. Checking for updates…', !!S.update.error);
+    toast('Saving access code & checking for updates…');
+    try {
+      S.update = await api.invoke('update:token', t);
+      S.drafts.updateToken = '';
+      S.settings = await api.invoke('settings:get');
+      render();
+      if (S.update.error) toast(S.update.error, true);
+      else if (S.update.status === 'ready') toast(`Access code saved! Bricksmith ${S.update.ready?.version} is ready — click Restart now.`);
+      else if (S.update.status === 'current') toast('Access code saved. You already have the latest version.');
+      else toast('Access code saved.');
+    } catch (e) { toast(e.message || String(e), true); }
   },
   aiToggle() { S.aiOpen = !S.aiOpen; render(); },
-  updateLater() { S.updateDismissed = S.update?.ready?.version; render(); },
+  settingsTab(d) { S.settingsTab = d.tab || 'ai'; render(); },
+  updateLater() { S.updateDismissed = S.update?.ready?.version || S.update?.available?.version; render(); },
+  async updateInstall() {
+    if ((S.run.running || S.job) && !confirm('Agents are working. Install the update now? They pause and pick up where they stopped.')) return;
+    try {
+      S.updateDismissed = null;
+      S.update = await api.invoke('update:install', { autoRestart: true });
+      render();
+      if (S.update?.error) toast(S.update.error, true);
+    } catch (e) { toast(e.message || String(e), true); }
+  },
   async updateRestart() {
     if ((S.run.running || S.job) && !confirm('Agents are working. Restart now? They pause and pick up where they stopped.')) return;
     await api.invoke('update:restart');
   },
-  async updateCheck() { S.update = await api.invoke('update:check'); render(); if (S.update.status === 'current') toast('You have the latest version.'); else if (S.update.error) toast(S.update.error, true); },
+  async updateCheck() {
+    S.updateDismissed = null;
+    S.update = await api.invoke('update:check');
+    render();
+    if (S.update.status === 'current') toast('You are on the latest version.');
+    else if (S.update.status === 'available' || S.update.status === 'ready') toast(`Update v${S.update.latest || S.update.ready?.version} found!`);
+    else if (S.update.error) toast(S.update.error, true);
+  },
   async publishUpdate() {
     const notes = (S.drafts.updateNotes || '').trim();
     if (!notes) return toast('Write a line about what changed first (it shows in the update popup).', true);
@@ -1376,7 +1719,7 @@ const actions = {
     catch { toast('Could not copy. Select the path and copy it by hand.', true); }
   },
   closeSettings() { S.settingsOpen = false; render(); },
-  closeSettingsScrim(_d, _el, ev) { if (!ev.target.closest('[data-stop]')) { S.settingsOpen = false; render(); } },
+  closeSettingsScrim(_d, _el, ev) { if (scrimDown && !ev.target.closest('[data-stop]')) { S.settingsOpen = false; render(); } scrimDown = false; },
   async studioRefresh() { S.studio = await api.invoke('studio:refresh'); render(); },
   async useIdea() {
     if (!S.drafts.idea.trim()) return toast('Write your idea first, or ask for pitches.', true);
@@ -1456,20 +1799,26 @@ const actions = {
     S.drafts.tweak = '';
     if (S.leadMode === 'ask') {
       S.project.tweaks = [...(S.project.tweaks || []), { role: 'user', mode: 'ask', text: msg }];
-      await task('The Lead is looking into it…', async () => { S.project = await api.invoke('lead:ask', S.pid, msg); });
+      await task('The Lead is looking into it…', async () => {
+        try { S.project = await api.invoke('lead:ask', S.pid, msg); }
+        catch (e) { if (!S.drafts.tweak) S.drafts.tweak = msg; throw e; }
+      });
       return;
     }
     S.project.tweaks = [...(S.project.tweaks || []), { role: 'user', text: msg }];
     S.run = { running: true, paused: false };
     render();
-    try { S.project = await api.invoke('tweak:send', S.pid, msg); } catch (e) { toast(e.message, true); }
+    try { S.project = await api.invoke('tweak:send', S.pid, msg); } catch (e) { if (!S.drafts.tweak) S.drafts.tweak = msg; toast(e.message, true); }
     render();
   },
   async savePlace() { try { toast(await api.invoke('studio:save') || 'Saved.'); } catch (e) { toast(e.message, true); } },
   async openFolder() { await api.invoke('project:open-folder', S.pid); },
   async shortsLoad() {
     try {
-      if (!S.shorts.meta) S.shorts.meta = await api.invoke('shorts:meta');
+      if (!S.shorts.meta) {
+        S.shorts.meta = await api.invoke('shorts:meta');
+        if (!S.shorts.form.voice) { const v = S.shorts.meta.voices.find((x) => x.id === S.shorts.meta.defaultVoice); S.shorts.form.voice = v?.id || 'rant_fenrir'; S.shorts.form.speed = v?.speed || 1.15; }
+      }
       S.shorts.list = await api.invoke('shorts:list');
       if (S.shorts.id) S.shorts.cur = await api.invoke('shorts:get', S.shorts.id);
     } catch (e) { toast(e.message, true); }
@@ -1493,18 +1842,19 @@ const actions = {
   },
   async shortNew() {
     const f = S.shorts.form;
+    const idea = S.drafts.shortIdea.trim();
     try {
-      const c = await api.invoke('shorts:create', { idea: S.drafts.shortIdea.trim(), format: f.format, length: f.length, voice: f.voice, speed: f.speed, music: f.music === 'file' ? f.musicFile : f.music });
+      const c = await api.invoke('shorts:create', { idea, format: f.format, length: f.length, voice: f.voice, speed: f.speed, music: f.music === 'file' ? f.musicFile : f.music });
       S.drafts.shortIdea = '';
       S.shorts.id = c.id; S.shorts.cur = c; S.shorts.prog = null; S.shorts.live = '';
       await api.invoke('shorts:write', c.id, '');
       S.shorts.cur = await api.invoke('shorts:get', c.id);
-    } catch (e) { toast(e.message, true); }
+    } catch (e) { if (!S.shorts.id && idea) S.drafts.shortIdea = idea; toast(e.message, true); }
     render();
   },
   async shortOpen(d) { S.shorts.id = d.id; S.shorts.prog = null; S.shorts.live = ''; await actions.shortsLoad(); },
   async shortBack() { S.shorts.id = null; S.shorts.cur = null; await actions.shortsLoad(); },
-  async shortWrite() { const x = S.drafts.shortExtra.trim(); S.drafts.shortExtra = ''; try { await api.invoke('shorts:write', S.shorts.id, x); S.shorts.cur = await api.invoke('shorts:get', S.shorts.id); } catch (e) { toast(e.message, true); } render(); },
+  async shortWrite() { const x = S.drafts.shortExtra.trim(); S.drafts.shortExtra = ''; try { await api.invoke('shorts:write', S.shorts.id, x); S.shorts.cur = await api.invoke('shorts:get', S.shorts.id); } catch (e) { if (x && !S.drafts.shortExtra) S.drafts.shortExtra = x; toast(e.message, true); try { S.shorts.cur = await api.invoke('shorts:get', S.shorts.id); } catch {} } render(); },
   async shortMake() { try { await api.invoke('shorts:make', S.shorts.id); S.shorts.cur = await api.invoke('shorts:get', S.shorts.id); } catch (e) { toast(e.message, true); } render(); },
   async shortCancel() { await api.invoke('shorts:cancel', S.shorts.id); },
   async shortFolder() { await api.invoke('shorts:folder', S.shorts.id); },
@@ -1512,6 +1862,27 @@ const actions = {
   async shortDelete() {
     if (!confirm('Delete this Short and its video files?')) return;
     try { await api.invoke('shorts:delete', S.shorts.id); S.shorts.id = null; S.shorts.cur = null; await actions.shortsLoad(); } catch (e) { toast(e.message, true); }
+  },
+  async copyText(d) {
+    try { await navigator.clipboard.writeText(d.copy || ''); toast('Copied. Paste it wherever you need it.'); }
+    catch { toast('Could not copy. Select the text and copy it by hand.', true); }
+  },
+  async shortElevenSave() {
+    const k = (S.drafts.elevenKey || '').trim();
+    if (!k) return toast('Paste your ElevenLabs API key first (elevenlabs.io → Profile → API keys).', true);
+    await api.invoke('shorts:eleven-key', k); S.drafts.elevenKey = '';
+    const r = await api.invoke('shorts:eleven-test');
+    S.shorts.meta = await api.invoke('shorts:meta');
+    if (r.ok) { S.shorts.form.voice = 'el_adam'; S.shorts.form.speed = (S.shorts.meta.voices.find((v) => v.id === 'el_adam') || {}).speed || 1.1; toast(`ElevenLabs key saved. Adam is now your default voice${r.left != null ? ` (${r.left.toLocaleString()} characters left this month)` : ''}.`); }
+    else toast('Saved, but ElevenLabs said: ' + r.error, true);
+    render();
+  },
+  async shortElevenTest() { const r = await api.invoke('shorts:eleven-test'); toast(r.ok ? `ElevenLabs key works${r.left != null ? `: ${r.left.toLocaleString()} characters left this month` : ''}.` : r.error, !r.ok); },
+  async shortElevenClear() {
+    if (!confirm('Remove your ElevenLabs key? New Shorts will use a free voice.')) return;
+    await api.invoke('shorts:eleven-key', ''); S.shorts.meta = await api.invoke('shorts:meta');
+    if (String(S.shorts.form.voice).startsWith('el_')) { S.shorts.form.voice = S.shorts.meta.defaultVoice; S.shorts.form.speed = (S.shorts.meta.voices.find((v) => v.id === S.shorts.meta.defaultVoice) || {}).speed || 1; }
+    render();
   },
   async shortCopy() {
     const c = S.shorts.cur;
@@ -1543,7 +1914,8 @@ const actions = {
     return actions.robloxSend(true);
   },
   async robloxKeySave() {
-    const k = S.drafts.robloxKey.trim();
+    const domVal = document.querySelector('[data-key="robloxKey"]')?.value || '';
+    const k = (S.drafts.robloxKey || domVal).trim();
     if (!k) return toast('Paste the API key first.', true);
     try { S.settings = await api.invoke('roblox:key', k); S.drafts.robloxKey = ''; toast('API key saved (encrypted).'); actions.robloxKeyTest(); } catch (e) { toast(e.message, true); }
     render();
@@ -1569,14 +1941,71 @@ const actions = {
   async vaultGetObsidian() { await api.invoke('vault:get-obsidian'); },
   async skillsFolder() { try { await api.invoke('skills:open-folder'); } catch (e) { toast(e.message, true); } },
   async skillsReload() { try { S.skills = await api.invoke('skills:reload'); toast(`${S.skills.skills.length} skills loaded.`); } catch (e) { toast(e.message, true); } render(); },
-  async setActive(d) { await saveSettings({ activeProvider: d.id }); },
+  async setAiMode(d) {
+    S.settings = await api.invoke('settings:set', { providers: { bricksmithAi: { mode: d.mode } } });
+    toast({ more: 'Make more: the fastest AI everywhere, so your monthly AI goes the furthest.', balanced: 'Balanced: smart AI plans and fixes, fast AI builds.', best: 'Best quality: the smartest AI your plan includes. Uses your monthly AI faster.' }[d.mode]);
+    render();
+  },
+  async setActive(d) {
+    await saveSettings({ activeProvider: d.id });
+    if (!providerReady(d.id)) {
+      const pv = PROVIDERS.find((p) => p.id === d.id);
+      toast(pv?.kind === 'cli' ? `${pv.name} selected — click Download & Connect below to install it.` : `${pv?.name || d.id} selected — paste your API key below and click Save.`);
+    }
+  },
+  async installCli(d) {
+    if (S.cliInstalling[d.id]) return;
+    S.cliInstalling[d.id] = true;
+    S.cliLogs[d.id] = 'Starting automatic install…\n';
+    render();
+    try {
+      const r = await api.invoke('provider:install', d.id);
+      if (r.detect) S.detect = r.detect;
+      if (r.installed) {
+        await saveSettings({ activeProvider: d.id });
+        toast(`${r.version} installed and connected! Now click Connect / Sign in if needed, then Test connection.`);
+      } else if (r.manualUrl) {
+        toast('Opened download page in your browser. After installing, click Re-check.');
+      }
+    } catch (e) {
+      S.cliLogs[d.id] = (S.cliLogs[d.id] || '') + '\nError: ' + (e.message || String(e));
+      toast(e.message || String(e), true);
+    } finally {
+      S.cliInstalling[d.id] = false;
+      render();
+    }
+  },
+  async loginCli(d) {
+    try {
+      await api.invoke('provider:login', d.id);
+      toast('Opened terminal to sign in / connect your provider. Return here and click Test connection when done.');
+    } catch (e) { toast(e.message || String(e), true); }
+  },
+  async recheckCli() {
+    toast('Checking installed CLIs…');
+    try {
+      S.detect = await api.invoke('provider:detect', true);
+      render();
+      toast('CLI detection refreshed.');
+    } catch (e) { toast(e.message || String(e), true); }
+  },
+  async openUrl(d) {
+    if (!d.url) return;
+    try { await api.invoke('provider:open-url', d.url); } catch (e) { toast(e.message || String(e), true); }
+  },
   async profile(d) { await saveSettings({ profile: d.id }); },
   async saveKey(d) {
-    const v = (keyDrafts[d.id] || '').trim();
+    const domVal = document.querySelector(`[data-key="key-${CSS.escape(d.id)}"]`)?.value || '';
+    const v = (keyDrafts[d.id] || domVal).trim();
     if (!v) return toast('Paste a key first.', true);
-    await saveSettings({ providers: { [d.id]: { key: v } } });
-    keyDrafts[d.id] = '';
-    toast('Key saved (encrypted).');
+    try {
+      const autoSwitch = !providerReady(S.settings?.activeProvider) && S.settings?.activeProvider !== d.id;
+      const patch = { providers: { [d.id]: { key: v } } };
+      if (autoSwitch) patch.activeProvider = d.id;
+      await saveSettings(patch);
+      keyDrafts[d.id] = '';
+      toast(autoSwitch ? 'Key saved (encrypted) and set as your active AI.' : 'Key saved (encrypted).');
+    } catch (e) { toast(e.message || String(e), true); }
   },
   async clearKey(d) { await saveSettings({ providers: { [d.id]: { key: '' } } }); },
   async testProv(d) {
@@ -1584,12 +2013,20 @@ const actions = {
     try { const r = await api.invoke('provider:test', d.id); toast(`Works. Model replied: "${String(r).slice(0, 60)}"`); }
     catch (e) { toast('Failed: ' + e.message, true); }
   },
+  accTogglePass() { S.accShowPass = !S.accShowPass; render(); },
   async accLogin() {
     if (S.accountBusy) return;
+    const ident = (document.getElementById('acc-ident')?.value ?? S.drafts.accIdent ?? '').trim();
+    const pass = (document.getElementById('acc-pass')?.value ?? S.drafts.accPass ?? '');
+    S.drafts.accIdent = ident;
+    S.drafts.accPass = pass;
+    if (!ident) { S.accountErr = S.account?.friendEdition ? 'Enter your Friend Pass code.' : 'Enter your email or username.'; render(); return; }
+    if (!S.account?.friendEdition && !pass) { S.accountErr = 'Enter your password.'; render(); return; }
     S.accountBusy = true; S.accountErr = ''; render();
     try {
-      S.account = await api.invoke('account:login', S.drafts.accIdent, S.drafts.accPass);
+      S.account = await api.invoke('account:login', ident, pass);
       S.drafts.accPass = '';
+      S.accShowPass = false;
       if (S.account.unlocked) await loadWorkspace();
     } catch (e) { S.accountErr = e.message || String(e); }
     finally { S.accountBusy = false; render(); }
@@ -1615,6 +2052,28 @@ const actions = {
   async accOpenSite(d) {
     try { await api.invoke('account:open-site', d.path || '/#pricing'); } catch (e) { toast(e.message, true); }
   },
+  async detectLocal() {
+    toast('Scanning for Ollama & LM Studio…');
+    try {
+      const loc = await api.invoke('provider:detect-local');
+      S.detect.local = loc;
+      if (loc.ok) {
+        S.models.localAi = loc.models || [];
+        const patch = { providers: { localAi: { baseUrl: loc.baseUrl } } };
+        if (loc.models?.length && !S.settings?.providers?.localAi?.smartModel) patch.providers.localAi.smartModel = loc.models[0];
+        await saveSettings(patch);
+        toast(`Connected to ${loc.label}!`);
+      } else {
+        toast('No local server found on :11434 (Ollama) or :1234 (LM Studio).', true);
+      }
+      render();
+    } catch (e) { toast(e.message || String(e), true); }
+  },
+  async localPreset(d) {
+    const url = d.url || 'http://127.0.0.1:11434/v1';
+    await saveSettings({ providers: { localAi: { baseUrl: url } } });
+    await actions.detectLocal();
+  },
   async fetchModels(d) {
     try { S.models[d.id] = await api.invoke('provider:models', d.id); toast(`${S.models[d.id].length} models found. Start typing in a model field.`); render(); }
     catch (e) { toast('Could not list models: ' + e.message, true); }
@@ -1622,6 +2081,8 @@ const actions = {
 };
 
 const keyDrafts = {};
+let scrimDown = false;
+document.addEventListener('mousedown', (ev) => { scrimDown = !ev.target.closest('[data-stop]'); });
 
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
@@ -1630,7 +2091,11 @@ document.addEventListener('click', (ev) => {
   if (fn) { if (el.dataset.act !== 'closeSettingsScrim') ev.stopPropagation(); fn(el.dataset, el, ev); }
 });
 
-let modelTimer;
+const fieldTimers = {};
+function debounceField(key, fn, ms = 500) {
+  clearTimeout(fieldTimers[key]);
+  fieldTimers[key] = setTimeout(fn, ms);
+}
 document.addEventListener('input', (ev) => {
   const el = ev.target;
   const b = el.dataset?.bind;
@@ -1646,17 +2111,23 @@ document.addEventListener('input', (ev) => {
   } else if (b === 'model') {
     const prov = el.dataset.prov, tier = el.dataset.tier, v = el.value.trim();
     S.settings.providers[prov][tier] = v;
-    clearTimeout(modelTimer);
-    modelTimer = setTimeout(() => api.invoke('settings:set', { providers: { [prov]: { [tier]: v } } }).then((s) => { S.settings = s; }), 500);
+    debounceField(`m:${prov}:${tier}`, () => api.invoke('settings:set', { providers: { [prov]: { [tier]: v } } }).then((s) => { S.settings = s; }), 500);
   } else if (b === 'imageModel') {
-    clearTimeout(modelTimer);
-    modelTimer = setTimeout(() => api.invoke('settings:set', { imageModel: el.value.trim() }).then((s) => { S.settings = s; }), 600);
+    const v = el.value.trim();
+    if (S.settings) S.settings.imageModel = v;
+    debounceField('imageModel', () => api.invoke('settings:set', { imageModel: v }).then((s) => { S.settings = s; }), 600);
   } else if (b === 'blenderPath') {
-    clearTimeout(modelTimer);
-    modelTimer = setTimeout(() => api.invoke('settings:set', { blenderPath: el.value.trim() }).then((s) => { S.settings = s; }), 600);
+    const v = el.value.trim();
+    if (S.settings) S.settings.blenderPath = v;
+    debounceField('blenderPath', () => api.invoke('settings:set', { blenderPath: v }).then((s) => { S.settings = s; }), 600);
+  } else if (b === 'localBaseUrl') {
+    const v = el.value.trim();
+    if (S.settings?.providers?.localAi) S.settings.providers.localAi.baseUrl = v;
+    debounceField('localBaseUrl', () => api.invoke('settings:set', { providers: { localAi: { baseUrl: v } } }).then((s) => { S.settings = s; }), 500);
   } else if (b === 'studioPath') {
-    clearTimeout(modelTimer);
-    modelTimer = setTimeout(() => api.invoke('settings:set', { studioMcpPath: el.value.trim() }).then((s) => { S.settings = s; }), 600);
+    const v = el.value.trim();
+    if (S.settings) S.settings.studioMcpPath = v;
+    debounceField('studioPath', () => api.invoke('settings:set', { studioMcpPath: v }).then((s) => { S.settings = s; }), 600);
   } else if (b in S.drafts) {
     S.drafts[b] = el.value;
   }
@@ -1720,17 +2191,25 @@ document.addEventListener('change', async (ev) => {
 
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && (ev.target.dataset?.bind === 'accIdent' || ev.target.dataset?.bind === 'accPass')) actions.accLogin();
+  if (ev.key === 'Enter' && ev.target.dataset?.bind === 'updateToken') actions.saveUpdateToken();
+  if (ev.key === 'Enter' && ev.target.dataset?.bind === 'keyDraft' && ev.target.dataset?.prov) actions.saveKey({ id: ev.target.dataset.prov });
+  if (ev.key === 'Enter' && ev.target.dataset?.bind === 'robloxKey') actions.robloxKeySave();
   if (ev.key === 'Escape' && S.settingsOpen) { S.settingsOpen = false; render(); }
   if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.bind === 'tweak') actions.tweakSend();
   if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.bind === 'brain') actions.brainSend();
 });
 
 // ---------------- live events ----------------
-api.on('bs:studio', (s) => { S.studio = s; render(); });
-api.on('bs:blender', (s) => { S.blender = { ...S.blender, ...s }; render(); });
-api.on('bs:remote', (info) => { S.phone = info || S.phone; render(); });
-api.on('bs:account', (a) => { const was = S.account?.unlocked; S.account = a; if (!was && a?.unlocked) loadWorkspace(); else if (was && !a?.unlocked) { S.workspaceLoaded = false; S.settingsOpen = false; } render(); });
-api.on('bs:update', (u) => { S.update = { ...(S.update || {}), ...u }; render(); });
+api.on('bs:studio', (s) => { if (JSON.stringify(s) === JSON.stringify(S.studio)) return; S.studio = s; render(); });
+api.on('bs:blender', (s) => { const next = { ...S.blender, ...s }; if (JSON.stringify(next) === JSON.stringify(S.blender)) return; S.blender = next; render(); });
+api.on('bs:remote', (info) => { const next = info || S.phone; if (JSON.stringify(next) === JSON.stringify(S.phone)) return; S.phone = next; render(); });
+api.on('bs:account', (a) => { const was = S.account?.unlocked; if (JSON.stringify(a) === JSON.stringify(S.account)) return; S.account = a; if (!was && a?.unlocked) loadWorkspace(); else if (was && !a?.unlocked) { S.workspaceLoaded = false; S.settingsOpen = false; } render(); });
+api.on('bs:update', (u) => { const next = { ...(S.update || {}), ...u }; if (JSON.stringify(next) === JSON.stringify(S.update)) return; S.update = next; render(); });
+api.on('bs:cli-install', (ev) => {
+  if (!ev?.id || !ev?.chunk) return;
+  S.cliLogs[ev.id] = ((S.cliLogs[ev.id] || '') + ev.chunk).slice(-4000);
+  render();
+});
 api.on('bs:shorts', (ev) => {
   const Z = S.shorts;
   if (ev.type === 'short') {
@@ -1781,7 +2260,12 @@ api.on('bs:event', (ev) => {
 });
 
 async function refreshDetect() {
-  try { S.detect = await api.invoke('provider:detect'); render(); } catch {}
+  try {
+    const next = await api.invoke('provider:detect');
+    if (JSON.stringify(next) === JSON.stringify(S.detect)) return;
+    S.detect = next;
+    render();
+  } catch {}
 }
 
 async function loadWorkspace() {
@@ -1803,6 +2287,7 @@ async function boot() {
   render();
   if (!S.account.enforced || S.account.unlocked) await loadWorkspace();
 }
+
 
 // Interactive website preview navigation hook (used by demo banner & landing-page embed)
 async function demoJump(target) {
@@ -1834,7 +2319,6 @@ async function demoJump(target) {
     render();
     return;
   }
-  // Default showcase project: Lava Works Tycoon
   await openProject('lava-works');
   if (['build', 'launch', 'live', 'tweak'].includes(target)) {
     S.step = target;
@@ -1860,7 +2344,6 @@ boot().then(() => {
   if (view) {
     demoJump(view);
   } else if (!isEmbed) {
-    // On the full-screen demo page, start the live agent build automatically after a brief beat
     setTimeout(() => {
       if (S.page === 'project' && S.pid === 'lava-works' && S.step === 'build' && !S.run.running) {
         window.__bsDemo?.startLiveBuild('lava-works');
