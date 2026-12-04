@@ -16,16 +16,18 @@ const S = {
   shorts: { list: [], meta: null, id: null, cur: null, prog: null, live: '', form: { format: 'town', length: 60, voice: '', speed: 1.15, music: 'auto' }, previewing: false },
 };
 
+// The step bar shows 6 plain steps. The guided interview, pitches and follow-up questions are extra pages
+// of step 1 (reached from the Idea page), so they don't crowd the bar.
 const STEPS = [
-  { id: 'brainstorm', n: '00', label: 'Brainstorm' },
-  { id: 'interview', n: '01', label: 'Interview' },
-  { id: 'idea', n: '02', label: 'Idea' },
-  { id: 'details', n: '03', label: 'Details' },
-  { id: 'blueprint', n: '04', label: 'Blueprint' },
-  { id: 'build', n: '05', label: 'Build' },
-  { id: 'launch', n: '06', label: 'Launch kit' },
-  { id: 'live', n: '07', label: 'Live' },
-  { id: 'tweak', n: '08', label: 'Lead' },
+  { id: 'brainstorm', n: '1', label: 'Idea' },
+  { id: 'interview', n: '1', label: 'Interview', part: 'brainstorm' },
+  { id: 'idea', n: '1', label: 'Pitches', part: 'brainstorm' },
+  { id: 'details', n: '1', label: 'Details', part: 'brainstorm' },
+  { id: 'blueprint', n: '2', label: 'Plan' },
+  { id: 'build', n: '3', label: 'Build' },
+  { id: 'launch', n: '4', label: 'Launch' },
+  { id: 'live', n: '5', label: 'Live stats' },
+  { id: 'tweak', n: '6', label: 'Change it' },
 ];
 
 const PROVIDERS = [
@@ -407,12 +409,9 @@ function topbar() {
     ${updatePill}
     ${usage}
     <span class="pill" data-act="studioLaunch" title="${esc(st.selected ? 'Connected. Click to reconnect' : 'Click to open Roblox Studio with this game and connect')}"><span class="dot ${sDot}"></span>${sText}</span>${studioSelect}
-    <span class="pill" data-act="blenderLaunch" title="${esc(S.blender.connected ? `Blender ${S.blender.version} connected (${S.blender.bridge || ''} bridge)` : 'Click to open Blender and connect its MCP bridge')}"><span class="dot ${S.blender.connected ? 'ok' : S.blender.launching ? 'warn' : 'bad'}"></span>${S.blender.connected ? 'Blender ' + esc(S.blender.version) : S.blender.launching ? 'Blender starting…' : 'Blender offline'}</span>
-    <span class="pill" data-act="imageTo3D" title="Pick a PNG/JPG image and generate a 3D model directly into Roblox Studio (works with or without Blender)"><span class="dot ${st.selected ? 'ok' : 'warn'}"></span>Image → 3D</span>
-    <span class="pill" data-act="import3DFile" title="Import a .blend, .fbx, .obj, or .glb file straight into Roblox Studio (auto-saves and falls back to EditableMesh)"><span class="dot ${st.selected ? 'ok' : 'warn'}"></span>Import 3D</span>
-    ${S.page === 'project' && S.project && S.settings?.vault?.enabled !== false ? `<span class="pill" data-act="vaultOpen" title="Open this game's notes in Obsidian: design, plan, every task and script, playtests, skills used. Bricksmith keeps it up to date."><span class="dot ok"></span>Obsidian vault</span>` : ''}
     ${aiPill(prov, pDot)}
-  </header>${S.vaultHelp && S.page === 'project' ? vaultHelpBox() : ''}${S.aiOpen && S.project && S.page === 'project' ? projectAiPanel() : ''}`;
+    <span class="pill" data-act="toolsToggle" title="Blender, 3D models and this game's notes">Tools ▾</span>
+  </header>${S.vaultHelp && S.page === 'project' ? vaultHelpBox() : ''}${S.aiOpen && S.project && S.page === 'project' ? projectAiPanel() : ''}${S.toolsOpen ? toolsPanel() : ''}`;
 }
 
 // The AI pill shows what THIS game uses. On a project it opens the per-game AI panel; elsewhere, Settings.
@@ -423,6 +422,21 @@ function aiPill(prov, pDot) {
   const model = (ai?.provider === id && ai?.smartModel) || p?.smartModel || 'default';
   const own = ai && (ai.provider || ai.profile);
   return `<span class="pill ${own ? 'own-ai' : ''}" data-act="${S.page === 'project' && S.project ? 'aiToggle' : 'settings'}" title="${S.page === 'project' ? 'AI for this game: click to change' : 'AI accounts'}"><span class="dot ${providerReady(id) ? 'ok' : 'bad'}"></span>${esc(p?.label || 'No AI')} · ${esc(model)}${ai?.profile ? ' · ' + esc(ai.profile) : ''}${own ? ' · this game' : ''}</span>`;
+}
+
+// Blender, 3D import and the notes vault live here instead of crowding the top bar.
+function toolsPanel() {
+  const st = S.studio;
+  const vault = S.page === 'project' && S.project && S.settings?.vault?.enabled !== false;
+  const b = S.blender;
+  const tool = (act, name, desc) => `<button class="tool-row" data-act="${act}"><b>${name}</b><span class="muted small">${desc}</span></button>`;
+  return `<div class="ai-panel tools-panel">
+    <div class="row"><b class="grow">Tools</b><button class="btn tiny ghost" data-act="toolsToggle">Close</button></div>
+    ${tool('blenderLaunch', `<span class="dot ${b.connected ? 'ok' : b.launching ? 'warn' : 'bad'}"></span>${b.connected ? 'Blender ' + esc(b.version) + ' connected' : b.launching ? 'Blender starting…' : 'Open Blender'}`, 'Optional. Agents use it for better 3D models.')}
+    ${tool('imageTo3D', 'Picture → 3D model', st.selected ? 'Pick a PNG or JPG and get a model in Studio.' : 'Open Roblox Studio first.')}
+    ${tool('import3DFile', 'Import a 3D file', st.selected ? '.fbx, .obj, .glb or .blend into Studio.' : 'Open Roblox Studio first.')}
+    ${vault ? tool('vaultOpen', 'Game notes (Obsidian)', 'Design, plan, scripts and playtests as linked notes.') : ''}
+  </div>`;
 }
 
 function projectAiPanel() {
@@ -459,12 +473,27 @@ function providerReady(id) {
 
 function stepsBar() {
   const p = S.project;
-  return `<nav class="steps">${STEPS.map((s) => {
-    const avail = stepAvailable(s.id, p);
-    const idx = STEPS.findIndex((x) => x.id === S.step);
-    const me = STEPS.findIndex((x) => x.id === s.id);
-    return `<button class="step ${s.id === S.step ? 'on' : me < idx ? 'done' : ''}" data-act="step" data-step="${s.id}" ${avail ? '' : 'disabled'}><b>${s.n}</b>${s.label}</button>`;
-  }).join('')}</nav>`;
+  const cur = STEPS.find((x) => x.id === S.step);
+  const curId = cur?.part || S.step;
+  const shown = STEPS.filter((s) => !s.part);
+  const idx = shown.findIndex((x) => x.id === curId);
+  return `<nav class="steps">${shown.map((s, me) => {
+    const label = s.id === curId && cur?.part ? `${s.label} · ${cur.label}` : s.label;
+    return `<button class="step ${s.id === curId ? 'on' : me < idx ? 'done' : ''}" data-act="step" data-step="${s.id}" ${stepAvailable(s.id, p) ? '' : 'disabled'}><b>${s.n}</b>${label}</button>`;
+  }).join('')}<span class="steps-hint">${stepHint(curId, p)}</span></nav>`;
+}
+
+// One short line telling the creator what to do on this step.
+function stepHint(id, p) {
+  switch (id) {
+    case 'brainstorm': return p?.design ? 'Idea is set. Next: Plan.' : 'Chat about your game, then press Build now.';
+    case 'blueprint': return p?.plan ? 'Check the plan, then press Approve & build.' : 'The designer is writing the plan.';
+    case 'build': return p?.build?.status === 'done' ? 'Done. Press Play in Studio to try it.' : 'Agents are building in Roblox Studio.';
+    case 'launch': return 'Icon, thumbnails, shop and promo clips.';
+    case 'live': return 'Numbers from your published game.';
+    case 'tweak': return 'Ask a question or ask for a change.';
+  }
+  return '';
 }
 
 function busyBar() {
@@ -795,7 +824,7 @@ function launchView() {
   const busy = S.run.running;
   const imgs = S.media.filter((m) => m.kind === 'image');
   const vids = S.media.filter((m) => m.kind === 'video');
-  return `<div class="tag">Step 06 · Launch kit</div>
+  return `<div class="tag">Step 4 · Launch</div>
     <div class="row"><div class="h1 grow">Get it ready for players.</div><button class="btn ghost" data-act="openFolder">Open project folder</button></div>
     <p class="lead">Specialist agents that play, market and monetize your game. Each one is a separate run, so you only spend usage on what you want.</p>
     ${busy ? `<div class="row" style="justify-content:flex-end"><button class="btn danger" data-act="stop">Stop</button></div>${busyBox('Agents are working…')}` : ''}
@@ -844,7 +873,7 @@ function liveView() {
   const h = L.history || [];
   const att = L.attention;
   const pr = { urgent: 'bad', high: 'warn', medium: 'run', low: 'wait' };
-  return `<div class="tag">Step 07 · Live</div>
+  return `<div class="tag">Step 5 · Live stats</div>
     <div class="row"><div class="h1 grow">How is it doing?</div></div>
     <p class="lead">Live numbers from Roblox for your published game, tracked over time. The Liveops agent turns them into a prioritized list and hands each item to the right agent.</p>
     ${busyBar()}
@@ -890,7 +919,7 @@ function brainstormView() {
   const msgs = p.brainstorm || [];
   const busy = !!S.busy || S.run.running;
   const chat = msgs.map((m) => `<div class="msg ${m.role === 'user' ? 'user' : 'agent'} ${m.error ? 'err' : ''}">${m.role === 'user' ? `${esc(m.text)}${copyBtn(m.text)}` : `<div class="md">${md(m.text)}</div>`}</div>`).join('');
-  return `<div class="tag">Step 00 · Brainstorm</div>
+  return `<div class="tag">Step 1 · Idea</div>
     <div class="row"><div class="h1 grow">Brainstorm your game with the AI.</div>
       <button class="btn ghost" data-act="step" data-step="interview">Prefer a guided interview →</button></div>
     <p class="lead">Talk it through like you would with a friend who makes Roblox games. The AI knows what's trending right now. When the plan feels right, press <b>Build now</b>: the designer, architect and builder agents take it from there, opening Roblox Studio automatically.</p>
@@ -927,7 +956,7 @@ function brainstormView() {
 function interviewView() {
   const p = S.project;
   const done = S.questions.filter((q) => answered(p.answers[q.id])).length;
-  return `<div class="tag">Step 01 · Interview</div>
+  return `<div class="tag">Step 1 · Idea · Guided interview</div>
     <div class="h1">What are we building?</div>
     <p class="lead">Pick what fits or type your own answer. These answers cost zero AI usage and steer every agent later. Skip anything you don't care about.</p>
     <div class="qgrid">${S.questions.map((q, i) => questionCard(q, i + 1, 'answers', p.answers)).join('')}</div>
@@ -939,7 +968,7 @@ function ideaView() {
   const p = S.project;
   const pitches = p.spark?.pitches || [];
   const chosen = p.spark?.chosenPitch;
-  return `<div class="tag">Step 02 · Idea</div>
+  return `<div class="tag">Step 1 · Idea · Pitches</div>
     <div class="h1">Your idea, or one of ours.</div>
     <p class="lead">Describe your own idea, or have the idea scout pitch five original concepts built from your answers. You can do both: your rough idea becomes inspiration for the pitches.</p>
     <div class="grid2">
@@ -986,7 +1015,7 @@ function scoreCard(p) {
 
 function detailsView() {
   const p = S.project;
-  return `<div class="tag">Step 03 · Details</div>
+  return `<div class="tag">Step 1 · Idea · Details</div>
     <div class="h1">A few questions about this game.</div>
     <p class="lead">The producer asked what matters most for <b>${esc(p.spark?.chosenPitch?.title || 'your idea')}</b>. Answer what you like; anything left blank, the designer decides.</p>
     <div class="qgrid">${(p.followups || []).map((q, i) => questionCard({ ...q, q: q.question }, i + 1, 'followupAnswers', p.followupAnswers || {})).join('')}</div>
@@ -1004,7 +1033,7 @@ function blueprintView() {
       <div class="mhead"><span class="stamp run">M${m.id}</span><span class="mn">${esc(m.name)}</span><span class="muted small grow">${esc(m.goal)}</span></div>
       ${p.plan.tasks.filter((t) => t.milestone === m.id).map(taskRow).join('')}
     </div>`).join('') : '';
-  return `<div class="tag">Step 04 · Blueprint</div>
+  return `<div class="tag">Step 2 · Plan</div>
     <div class="row"><div class="h1 grow">${esc(d.title || p.name)}</div></div>
     <p class="lead">${esc(d.pitch || '')}</p>
     ${busyBar()}
@@ -1090,7 +1119,7 @@ function buildView() {
   const controls = run.running
     ? `${run.paused ? '<button class="btn primary" data-act="resume">Resume</button>' : '<button class="btn" data-act="pause" title="Pauses after the current agent finishes">Pause</button>'}<button class="btn danger" data-act="stop">Stop</button>`
     : `<button class="btn primary" data-act="approve" ${studioOk() ? '' : 'disabled'}>${st === 'idle' ? 'Start build ▶' : st === 'done' ? 'Run again' : 'Resume build ▶'}</button>`;
-  return `<div class="tag">Step 05 · Build</div>
+  return `<div class="tag">Step 3 · Build</div>
     <div class="row"><div class="h1 grow">${run.running ? (run.paused ? 'Paused' : 'Building…') : st === 'done' ? 'Built.' : st === 'error' ? 'Build hit a problem' : st === 'stopped' ? 'Stopped' : 'Ready to build'}</div>${controls}</div>
     ${p.build.error && !run.running ? `<div class="notice bad">${esc(p.build.error)}</div>` : ''}
     <div class="row" style="margin:6px 0 18px"><div class="hazard grow ${run.running && !run.paused ? 'live' : ''}"><i style="width:${pct}%"></i></div><span class="mono small">${done}/${tasks.length} tasks</span></div>
@@ -1112,7 +1141,7 @@ function tweakView() {
   const p = S.project;
   const msgs = (p.tweaks || []).map((m) => `<div class="msg ${m.role} ${m.error ? 'err' : ''}">${m.role === 'user' ? `<span class="mono small" style="opacity:.7">${m.mode === 'ask' ? 'ASK' : 'CHANGE'} · </span>` : ''}${esc(m.text)}${m.role === 'user' ? copyBtn(m.text) : ''}</div>`).join('');
   const ask = S.leadMode === 'ask';
-  return `<div class="tag">Step 08 · Lead</div>
+  return `<div class="tag">Step 6 · Change it</div>
     <div class="row"><div class="h1 grow">Ask the Lead anything.</div>
       <button class="btn" data-act="savePlace" title="Same as Ctrl+S in Studio">Save place</button>
       <button class="btn" data-act="robloxSave" title="New version on Roblox, not live yet" ${S.run.running || S.robloxBusy ? 'disabled' : ''}>${S.robloxBusy === 'save' ? 'Saving…' : 'Save to Roblox'}</button>
@@ -1669,7 +1698,8 @@ const actions = {
       else toast('Access code saved.');
     } catch (e) { toast(e.message || String(e), true); }
   },
-  aiToggle() { S.aiOpen = !S.aiOpen; render(); },
+  aiToggle() { S.aiOpen = !S.aiOpen; S.toolsOpen = false; render(); },
+  toolsToggle() { S.toolsOpen = !S.toolsOpen; S.aiOpen = false; render(); },
   settingsTab(d) { S.settingsTab = d.tab || 'ai'; render(); },
   updateLater() { S.updateDismissed = S.update?.ready?.version || S.update?.available?.version; render(); },
   async updateInstall() {
