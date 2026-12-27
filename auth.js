@@ -273,11 +273,19 @@
     opts = opts || {};
     var user = getToken() ? getCachedUser() : null;
     container.textContent = '';
+    var drawer = document.getElementById('nav-drawer');
+    var drawerAcc = drawer && drawer.querySelector('[data-drawer-account]');
+    var drawerOut = drawer && drawer.querySelector('[data-drawer-logout]');
+    if (drawerOut) drawerOut.remove();
+    if (drawerAcc) {
+      drawerAcc.textContent = user ? 'My account' : 'Log in';
+      drawerAcc.href = user ? 'account.html' : 'account.html?mode=login';
+    }
 
     if (!user) {
       var loginBtn = document.createElement('button');
       loginBtn.type = 'button';
-      loginBtn.className = 'btn small';
+      loginBtn.className = 'btn small login-btn';
       loginBtn.textContent = 'Log in';
       loginBtn.addEventListener('click', function () {
         if (opts.onLoginClick) opts.onLoginClick();
@@ -287,7 +295,7 @@
       var signupBtn = document.createElement('button');
       signupBtn.type = 'button';
       signupBtn.className = 'btn primary small';
-      signupBtn.textContent = 'Try Free';
+      signupBtn.textContent = 'Start free';
       signupBtn.addEventListener('click', function () {
         if (opts.onSignupClick) opts.onSignupClick();
         else openAuthModal('signup');
@@ -309,8 +317,16 @@
 
     var outBtn = document.createElement('button');
     outBtn.type = 'button';
-    outBtn.className = 'btn small ghost-btn';
+    outBtn.className = 'btn small ghost-btn logout-btn';
     outBtn.textContent = 'Log out';
+    if (drawer) {
+      var dOut = document.createElement('button');
+      dOut.type = 'button';
+      dOut.setAttribute('data-drawer-logout', '');
+      dOut.textContent = 'Log out';
+      dOut.addEventListener('click', function () { outBtn.click(); });
+      drawer.appendChild(dOut);
+    }
     outBtn.addEventListener('click', function () {
       outBtn.disabled = true;
       logout().then(function () {
@@ -384,7 +400,7 @@
           '</div>' +
           '<button type="submit" id="bs-modal-submit" class="btn primary wide"></button>' +
         '</form>' +
-        '<p class="fine modal-foot">Free to create. Save game ideas, link your Roblox handle, and reserve a plan for launch.</p>' +
+        '<p class="fine modal-foot">It is free. No card needed.</p>' +
       '</div>';
 
     document.body.appendChild(backdrop);
@@ -467,9 +483,9 @@
     var backdrop = ensureModal();
     var isSignup = modalState.mode === 'signup';
 
-    backdrop.querySelector('#bs-modal-title').textContent = isSignup ? 'Create your Bricksmith account' : 'Welcome back';
+    backdrop.querySelector('#bs-modal-title').textContent = isSignup ? 'Create a free account' : 'Log in';
     backdrop.querySelector('#bs-modal-sub').textContent = isSignup
-      ? 'Save your Roblox game ideas, reserve a plan, and manage your Bricksmith AI licence.'
+      ? 'Then you can download the app for Windows or Mac.'
       : 'Sign in with your email or username to open your builder dashboard.';
     backdrop.querySelector('#bs-modal-submit').textContent = isSignup ? 'Create free account' : 'Log in';
     backdrop.querySelector('#m-password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
@@ -493,7 +509,7 @@
     var planNote = backdrop.querySelector('#bs-modal-plan-note');
     if (modalState.waitlistPlan && PLAN_META[modalState.waitlistPlan]) {
       var pm = PLAN_META[modalState.waitlistPlan];
-      planNote.textContent = 'Reserving ' + pm.name + ' (' + pm.price + ') — we\'ll save this on your account for launch.';
+      planNote.textContent = 'You picked ' + pm.name + ' (' + pm.price + '). First make an account or log in.';
       planNote.hidden = false;
     } else {
       planNote.hidden = true;

@@ -10,7 +10,7 @@
   if (isHome && window.location.hash) {
     var h = window.location.hash.toLowerCase();
     if (h === '#pricing' || h === '#faq') { window.location.replace('pricing.html' + h); return; }
-    if (h === '#features' || h === '#how') { window.location.replace('features.html' + h); return; }
+    if (h === '#features' || h === '#how' || h === '#shorts') { window.location.replace('features.html' + h); return; }
     if (h === '#demo') { window.location.replace('demo.html'); return; }
   }
   var onPricingPage = /pricing\.html$/i.test(pathName);
@@ -23,20 +23,6 @@
   var ctaActions = document.getElementById('cta-actions');
   var buttons = document.querySelectorAll('[data-buy]');
   var billingInterval = 'month';
-
-  function setHeroCtaLabel(el, mainText, subText) {
-    var mainSpan = el.querySelector('.btn-shine-label');
-    var subSpan = el.querySelector('.btn-shine-sub');
-    if (mainSpan) {
-      mainSpan.textContent = mainText;
-      if (subSpan) {
-        subSpan.textContent = subText || '';
-        subSpan.hidden = !subText;
-      }
-    } else {
-      el.textContent = mainText;
-    }
-  }
 
   function updatePlanPrices() {
     var isYear = billingInterval === 'year';
@@ -90,15 +76,15 @@
 
     if (heroAccountBtn) {
       if (user && user.plan && user.plan !== 'free') {
-        setHeroCtaLabel(heroAccountBtn, 'Download Bricksmith', 'Windows & Mac');
+        heroAccountBtn.textContent = 'Download the app';
         heroAccountBtn.href = '#download';
         heroAccountBtn.onclick = null;
       } else if (user) {
-        setHeroCtaLabel(heroAccountBtn, 'Open My Account', 'Download app');
-        heroAccountBtn.href = 'account.html';
+        heroAccountBtn.textContent = 'Download the app';
+        heroAccountBtn.href = '#download';
         heroAccountBtn.onclick = null;
       } else {
-        setHeroCtaLabel(heroAccountBtn, 'Start Building Free', "It's free!");
+        heroAccountBtn.textContent = 'Start free';
         heroAccountBtn.href = 'account.html?mode=signup';
         heroAccountBtn.onclick = function (e) {
           if (!Auth) return;
@@ -113,11 +99,11 @@
     var freeBtn = document.getElementById('free-tier-btn');
     if (freeBtn) {
       if (user) {
-        freeBtn.textContent = 'Download Bricksmith ↓';
+        freeBtn.textContent = 'Download the app';
         freeBtn.href = '#download';
         freeBtn.onclick = null;
       } else {
-        freeBtn.textContent = 'Start free & download';
+        freeBtn.textContent = 'Start free';
         freeBtn.href = 'account.html?mode=signup';
         freeBtn.onclick = function (e) {
           if (!Auth) return;
@@ -132,11 +118,11 @@
       var hasPaid = Boolean(user && user.plan && user.plan !== 'free' && Auth.PLAN_META[user.plan]);
       if (user) {
         if (ctaTitle) ctaTitle.textContent = hasPaid
-          ? ('Download Bricksmith (' + Auth.PLAN_META[user.plan].name + ' Plan)')
-          : 'Download Bricksmith (Free Plan)';
+          ? ('Download the app (' + Auth.PLAN_META[user.plan].name + ' plan)')
+          : 'Download the app';
         if (ctaDesc) ctaDesc.textContent = hasPaid
-          ? 'Your subscription is active! Download for Windows or Mac, sign in with your Bricksmith account, and Bricksmith AI syncs automatically.'
-          : 'Signed in on the Free plan! Download for Windows or Mac, sign in inside the app, and connect your own AI key or subscription in Settings (Roblox Studio + Blender included).';
+          ? 'Sign in with your Bricksmith account when the app opens. Your plan and its AI are there right away.'
+          : 'Sign in with your Bricksmith account when the app opens. Then connect your own AI in Settings.';
         var loadingBtn = document.createElement('a');
         loadingBtn.href = 'account.html';
         loadingBtn.className = 'btn primary big';
@@ -149,7 +135,7 @@
             winA.href = dl.windowsUrl;
             winA.rel = 'noopener';
             winA.className = 'btn primary big';
-            winA.textContent = 'Download for Windows (.zip)';
+            winA.textContent = 'Download for Windows';
             ctaActions.appendChild(winA);
           }
           if (dl && dl.macUrl) {
@@ -157,24 +143,24 @@
             macA.href = dl.macUrl;
             macA.rel = 'noopener';
             macA.className = 'btn big';
-            macA.textContent = 'Download for Mac (.zip)';
+            macA.textContent = 'Download for Mac';
             ctaActions.appendChild(macA);
           }
           var dashA = document.createElement('a');
           dashA.href = hasPaid ? 'account.html' : pricingHref;
           dashA.className = 'btn big';
-          dashA.textContent = hasPaid ? 'My account' : 'Upgrade for Bricksmith AI';
+          dashA.textContent = hasPaid ? 'My account' : 'See plans';
           ctaActions.appendChild(dashA);
         }).catch(function () {
           loadingBtn.textContent = 'Open my account to download';
         });
       } else {
-        if (ctaTitle) ctaTitle.textContent = 'Download Bricksmith for Windows & Mac';
-        if (ctaDesc) ctaDesc.textContent = 'Create a free Bricksmith account to download the desktop app right away (bring your own AI key + Blender included), or pick a paid plan for Bricksmith AI included.';
+        if (ctaTitle) ctaTitle.textContent = 'Build your first game free';
+        if (ctaDesc) ctaDesc.textContent = 'Make a free account, then download the app for Windows or Mac.';
         var sBtn = document.createElement('button');
         sBtn.type = 'button';
         sBtn.className = 'btn primary big';
-        sBtn.textContent = 'Start free & download';
+        sBtn.textContent = 'Start free';
         sBtn.addEventListener('click', function () {
           Auth.openAuthModal('signup', { onSuccess: refreshUI });
         });
@@ -279,21 +265,6 @@
      INTERACTIVE MOTION & VISUAL POLISH
      ========================================================= */
 
-  // 1) Scroll progress bar + sticky header scrolled state
-  var progressBar = document.querySelector('.scroll-progress');
-  var topHeader = document.querySelector('header.top');
-  function onScroll() {
-    var st = window.scrollY || document.documentElement.scrollTop || 0;
-    if (topHeader) topHeader.classList.toggle('scrolled', st > 24);
-    if (progressBar) {
-      var max = (document.documentElement.scrollHeight - window.innerHeight) || 1;
-      var pct = Math.min(100, Math.max(0, (st / max) * 100));
-      progressBar.style.width = pct + '%';
-    }
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
   // 2) Mobile navigation drawer
   var burger = document.getElementById('nav-burger');
   var drawer = document.getElementById('nav-drawer');
@@ -320,138 +291,17 @@
     }
   }
 
-  // 3) Scroll Reveal Observer (progressive enhancement: elements in/above viewport reveal instantly)
-  var reveals = document.querySelectorAll('.reveal');
-  if (reveals.length && !prefersReduced && ('IntersectionObserver' in window)) {
-    var vh = window.innerHeight || 900;
-    for (var j = 0; j < reveals.length; j++) {
-      var rect = reveals[j].getBoundingClientRect();
-      if (rect.top < vh + 60) {
-        reveals[j].classList.add('is-visible');
-      }
-    }
-    document.documentElement.classList.add('has-reveal');
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting) {
-          entries[i].target.classList.add('is-visible');
-          io.unobserve(entries[i].target);
-        }
-      }
-    }, { rootMargin: '0px 0px 80px 0px', threshold: 0.01 });
-    for (var k = 0; k < reveals.length; k++) {
-      if (!reveals[k].classList.contains('is-visible')) io.observe(reveals[k]);
-    }
+  // 4) A link to a closed question or table opens it (pricing.html#how-much from the app)
+  function openTarget() {
+    var el = window.location.hash.length > 1 && document.getElementById(window.location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
   }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
 
-  // 4) Hero Mouse-Parallax for Floating Showcase Tiles
-  var heroStage = document.querySelector('.hero-stage');
-  var heroTiles = document.querySelectorAll('.hero-tile');
-  if (heroStage && heroTiles.length && !prefersReduced) {
-    var targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = 0;
-    function tickParallax() {
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      for (var i = 0; i < heroTiles.length; i++) {
-        var depth = parseFloat(heroTiles[i].getAttribute('data-depth') || '16');
-        heroTiles[i].style.setProperty('--px', (curX * depth).toFixed(2) + 'px');
-        heroTiles[i].style.setProperty('--py', (curY * depth).toFixed(2) + 'px');
-      }
-      if (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) {
-        rafId = requestAnimationFrame(tickParallax);
-      } else {
-        rafId = 0;
-      }
-    }
-    heroStage.addEventListener('mousemove', function (e) {
-      var rect = heroStage.getBoundingClientRect();
-      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      if (!rafId) rafId = requestAnimationFrame(tickParallax);
-    }, { passive: true });
-    heroStage.addEventListener('mouseleave', function () {
-      targetX = 0;
-      targetY = 0;
-      if (!rafId) rafId = requestAnimationFrame(tickParallax);
-    });
-  }
-
-  // 6) Interactive 3D Perspective Showcase Carousel
-  var carousel = document.getElementById('showcase-carousel');
-  if (carousel) {
-    var slides = carousel.querySelectorAll('.showcase-slide');
-    var dots = carousel.querySelectorAll('.carousel-dot');
-    var prevBtn = carousel.querySelector('[data-carousel-prev]');
-    var nextBtn = carousel.querySelector('[data-carousel-next]');
-    var currentIdx = 0;
-    var autoTimer = null;
-    var total = slides.length;
-
-    function renderCarousel(idx) {
-      currentIdx = (idx + total) % total;
-      var prevIdx = (currentIdx - 1 + total) % total;
-      var nextIdx = (currentIdx + 1) % total;
-      for (var i = 0; i < total; i++) {
-        slides[i].classList.remove('is-active', 'is-prev', 'is-next');
-        if (i === currentIdx) slides[i].classList.add('is-active');
-        else if (i === prevIdx) slides[i].classList.add('is-prev');
-        else if (i === nextIdx) slides[i].classList.add('is-next');
-        slides[i].setAttribute('aria-hidden', i === currentIdx ? 'false' : 'true');
-      }
-      for (var d = 0; d < dots.length; d++) {
-        var on = d === currentIdx;
-        dots[d].classList.toggle('active', on);
-        dots[d].setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-    }
-
-    function startAuto() {
-      if (prefersReduced) return;
-      stopAuto();
-      autoTimer = setInterval(function () { renderCarousel(currentIdx + 1); }, 5500);
-    }
-    function stopAuto() {
-      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', function () { renderCarousel(currentIdx - 1); startAuto(); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { renderCarousel(currentIdx + 1); startAuto(); });
-
-    for (var k = 0; k < dots.length; k++) {
-      (function (idx) {
-        dots[idx].addEventListener('click', function () { renderCarousel(idx); startAuto(); });
-      })(k);
-    }
-    for (var s = 0; s < slides.length; s++) {
-      (function (idx) {
-        slides[idx].addEventListener('click', function (e) {
-          if (e.target.closest('a')) return;
-          if (idx !== currentIdx) {
-            renderCarousel(idx);
-            startAuto();
-          }
-        });
-      })(s);
-    }
-
-    // Touch swipe support
-    var touchStartX = 0;
-    carousel.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
-    }, { passive: true });
-    carousel.addEventListener('touchend', function (e) {
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      var dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 45) {
-        renderCarousel(dx < 0 ? currentIdx + 1 : currentIdx - 1);
-        startAuto();
-      }
-    }, { passive: true });
-
-    carousel.addEventListener('mouseenter', stopAuto);
-    carousel.addEventListener('mouseleave', startAuto);
-
-    renderCarousel(0);
-    startAuto();
+  // 5) No moving pictures for people who asked their device for less motion
+  if (prefersReduced) {
+    var vids = document.querySelectorAll('video[autoplay]');
+    for (var v = 0; v < vids.length; v++) { vids[v].removeAttribute('autoplay'); vids[v].pause(); }
   }
 })();

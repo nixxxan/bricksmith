@@ -55,9 +55,9 @@
   function setGateMode(mode) {
     gateMode = mode === 'login' ? 'login' : 'signup';
     var isSignup = gateMode === 'signup';
-    document.getElementById('gate-title').textContent = isSignup ? 'Create your Bricksmith account' : 'Log in to Bricksmith';
+    document.getElementById('gate-title').textContent = isSignup ? 'Create a free account' : 'Log in';
     document.getElementById('gate-sub').textContent = isSignup
-      ? 'Free to join. Save Roblox game ideas, customize your builder profile, and reserve a plan for launch.'
+      ? 'It is free. Then you can download the app for Windows or Mac.'
       : 'Welcome back. Sign in with your email or username.';
     document.getElementById('gate-submit').textContent = isSignup ? 'Create free account' : 'Log in';
     document.getElementById('g-password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');

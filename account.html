@@ -11,23 +11,22 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon.png?v=2">
 <link rel="apple-touch-icon" href="/img/icon.png?v=2">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
-<div class="scroll-progress" aria-hidden="true"></div>
-
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="index.html" aria-label="Bricksmith home"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></a>
     <nav aria-label="Primary">
-      <a href="index.html">Home</a>
-      <a href="demo.html">Live Demo</a>
       <a href="features.html">Features</a>
-      <a href="index.html#shorts">Shorts Studio</a>
       <a href="pricing.html">Pricing</a>
+      <a href="demo.html">Demo</a>
     </nav>
     <div class="header-right">
-      <div class="header-auth" id="header-auth"></div>
+      <div class="header-auth" id="header-auth">
+        <a class="btn small login-btn" href="account.html?mode=login">Log in</a>
+        <a class="btn primary small" href="account.html?mode=signup">Start free</a>
+      </div>
       <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
       </button>
@@ -36,12 +35,10 @@
 </header>
 
 <div class="nav-drawer" id="nav-drawer" role="navigation" aria-label="Mobile navigation">
-  <a href="index.html">Home</a>
-  <a href="demo.html">Live Demo</a>
   <a href="features.html">Features</a>
-  <a href="index.html#shorts">Shorts Studio</a>
   <a href="pricing.html">Pricing</a>
-  <a href="account.html" class="active">Account</a>
+  <a href="demo.html">Demo</a>
+  <a href="account.html?mode=login" class="active" aria-current="page" data-drawer-account>Log in</a>
 </div>
 
 <main class="account-main">
@@ -59,8 +56,8 @@
         <button type="button" class="tab-btn" data-gate-tab="login" role="tab" aria-selected="false">Log in</button>
       </div>
 
-      <h1 id="gate-title" class="gate-title">Create your Bricksmith account</h1>
-      <p id="gate-sub" class="muted gate-sub">Free to join. Save Roblox game ideas, customize your builder profile, and reserve a plan for launch.</p>
+      <h1 id="gate-title" class="gate-title">Create a free account</h1>
+      <p id="gate-sub" class="muted gate-sub">It is free. Then you can download the app for Windows or Mac.</p>
 
       <div id="gate-error" class="form-alert error" role="alert" hidden></div>
 
@@ -92,20 +89,6 @@
         <button type="submit" id="gate-submit" class="btn primary wide">Create free account</button>
       </form>
     </div>
-
-    <aside class="auth-gate-perks">
-      <div class="tag">Included free</div>
-      <h2>Your Roblox workshop hub</h2>
-      <ul class="checks">
-        <li class="ai"><b>Cloud-synced game ideas:</b> jot down pitches, genres, build statuses, and Roblox links from any device.</li>
-        <li><b>Builder profile:</b> pick your Brick color, link your Roblox handle, and save your preferred AI workflow.</li>
-        <li><b>Plan reservation:</b> pick the Bricksmith AI plan you want when checkout opens.</li>
-        <li><b>Licence &amp; security:</b> keep your Bricksmith AI licence key handy and manage active sessions.</li>
-      </ul>
-      <div class="row">
-        <a class="btn small" href="index.html">← Back to Bricksmith</a>
-      </div>
-    </aside>
   </section>
 
   <!-- Logged-in Builder Dashboard -->
@@ -141,7 +124,6 @@
     <div class="panel-card download-banner" id="download-card">
       <div class="panel-head-row" style="margin-bottom:10px">
         <div>
-          <div class="tag">Desktop app · Windows &amp; Mac</div>
           <h2>Download Bricksmith</h2>
         </div>
         <div class="form-actions" style="margin-top:0">
@@ -150,8 +132,8 @@
       </div>
       <p class="muted panel-desc" id="download-desc" style="margin-bottom:14px">Windows 10/11 &amp; Mac. Sign in with your Bricksmith account when the app opens.</p>
       <div id="download-actions" class="form-actions"></div>
-      <div id="download-note" class="sub-panel" style="margin-top:14px;padding:14px 16px" hidden>
-        <div class="tag" style="margin-bottom:6px">First-time install · Windows &amp; Mac security notice</div>
+      <details id="download-note" class="sub-panel" style="margin-top:14px;padding:14px 16px" hidden>
+        <summary>Does your computer show a warning? Here is what to do</summary>
         <p class="fine" style="margin:0 0 8px">Bricksmith is an independent desktop app and is not yet signed with a paid Apple/Microsoft certificate, so your OS may show a one-time warning:</p>
         <p class="fine" style="margin:0 0 8px"><b>Windows (SmartScreen):</b> Unzip the folder, double-click <code>Bricksmith.exe</code>, then click <b>More info → Run anyway</b>. After that, updates install automatically inside the app.</p>
         <p class="fine" style="margin:0 0 6px"><b>Mac (Fastest — skips Gatekeeper popup):</b> Open <b>Terminal</b> and paste this command:</p>
@@ -160,21 +142,20 @@
           <button type="button" class="btn small" id="copy-mac-cmd-btn">Copy</button>
         </div>
         <p class="fine" style="margin:0">Or if you downloaded the Mac <code>.zip</code>: unzip it, <b>right-click</b> <code>Install Bricksmith.command</code> → <b>Open</b> (or go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>).</p>
-      </div>
+      </details>
     </div>
 
     <div class="dash-tabs" role="tablist">
       <button type="button" class="dash-tab active" data-dash-tab="profile" role="tab" aria-selected="true">Profile</button>
-      <button type="button" class="dash-tab" data-dash-tab="projects" role="tab" aria-selected="false">Game Ideas</button>
-      <button type="button" class="dash-tab" data-dash-tab="plan" role="tab" aria-selected="false">Subscription &amp; Billing</button>
+      <button type="button" class="dash-tab" data-dash-tab="projects" role="tab" aria-selected="false">Game ideas</button>
+      <button type="button" class="dash-tab" data-dash-tab="plan" role="tab" aria-selected="false">Plan</button>
       <button type="button" class="dash-tab" data-dash-tab="security" role="tab" aria-selected="false">Security</button>
     </div>
 
     <!-- TAB 1: PROFILE -->
     <div class="dash-panel" data-panel="profile">
       <div class="panel-card">
-        <div class="tag">Builder profile</div>
-        <h2>Customize your account</h2>
+        <h2>Your profile</h2>
         <div id="profile-alert" class="form-alert" hidden></div>
         <form id="profile-form" class="acc-form" novalidate>
           <div class="field">
@@ -232,7 +213,6 @@
       <div class="panel-card">
         <div class="panel-head-row">
           <div>
-            <div class="tag">Workshop queue</div>
             <h2>My Roblox game ideas</h2>
           </div>
           <button type="button" class="btn primary small" id="toggle-new-project">+ New game idea</button>
@@ -319,7 +299,6 @@
       </div>
 
       <div class="panel-card">
-        <div class="tag">Bricksmith AI</div>
         <h2>Your licence key</h2>
         <p class="muted panel-desc">Paid plans come with a Bricksmith AI key. The app fills it in by itself when you sign in, so you normally never need it. Don't share it: it spends your monthly allowance.</p>
         <div id="licence-alert" class="form-alert" hidden></div>
@@ -341,7 +320,6 @@
     <!-- TAB 4: SECURITY -->
     <div class="dash-panel" data-panel="security" hidden>
       <div class="panel-card">
-        <div class="tag">Password</div>
         <h2>Change password</h2>
         <div id="pw-alert" class="form-alert" hidden></div>
         <form id="pw-form" class="acc-form" novalidate>
@@ -397,47 +375,21 @@
 
 <footer>
   <div class="footer-inner">
-    <div class="footer-grid">
-      <div>
-        <div class="brand"><span class="brick" aria-hidden="true"></span><span class="brand-name">BRICKSMITH</span></div>
-        <p class="fine">Multi-agent AI game workshop for Roblox Studio and Blender. Build, playtest, and launch complete Roblox games on Windows &amp; Mac.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Product</h4>
-        <ul>
-          <li><a href="demo.html">Interactive Live Demo</a></li>
-          <li><a href="features.html">8-Agent Crew &amp; Features</a></li>
-          <li><a href="index.html#shorts">Shorts Studio</a></li>
-          <li><a href="pricing.html">Pricing &amp; Download</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Account</h4>
-        <ul>
-          <li><a href="account.html?mode=signup">Create Free Account</a></li>
-          <li><a href="account.html?mode=login">Log In</a></li>
-          <li><a href="account.html">Builder Dashboard</a></li>
-          <li><a href="pricing.html#how-much">AI Usage Modes</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Legal &amp; Support</h4>
-        <ul>
-          <li><a href="terms.html">Terms of Service</a></li>
-          <li><a href="privacy.html">Privacy Policy</a></li>
-          <li><a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p class="fine" style="margin:0">© <span data-year></span> Bricksmith. Not affiliated with or endorsed by Roblox Corporation or the Blender Foundation.</p>
-      <p class="fine" style="margin:0">Roblox &amp; Roblox Studio are trademarks of Roblox Corporation.</p>
-    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="features.html">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="demo.html">Demo</a>
+      <a href="account.html">Account</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="mailto:support@bricksmith.dev">support@bricksmith.dev</a>
+    </nav>
+    <p class="fine">© <span data-year></span> Bricksmith. Not affiliated with or endorsed by Roblox Corporation or the Blender Foundation. Roblox and Roblox Studio are trademarks of Roblox Corporation.</p>
   </div>
 </footer>
 
 <script src="config.js?v=7"></script>
-<script src="auth.js?v=9"></script>
-<script src="account.js?v=11"></script>
+<script src="auth.js?v=10"></script>
+<script src="account.js?v=12"></script>
 </body>
 </html>

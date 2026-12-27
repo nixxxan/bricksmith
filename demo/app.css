@@ -372,3 +372,18 @@ textarea.input { resize: vertical; min-height: 84px; line-height: 1.45; }
 .tool-row b { display: flex; align-items: center; gap: 8px; }
 .tool-row:hover { border-color: var(--accent); }
 .steps-hint { margin-left: auto; align-self: center; padding: 0 4px 0 16px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* the bar on top of the demo, and phones: one row of steps instead of the whole side menu */
+.demo-bar { flex-wrap: nowrap; padding: 8px 14px; gap: 14px; }
+.demo-jumps { flex-wrap: nowrap; margin: 0 auto; gap: 0; border: 2px solid var(--edge); }
+.demo-jump { font-family: var(--body); font-size: 13px; text-transform: none; letter-spacing: 0; padding: 6px 14px; border: 0; }
+.demo-cta { font-size: 13px; padding: 7px 14px; white-space: nowrap; }
+.demo-back, .demo-note { font-size: 13px; }
+@media (max-width: 820px) {
+  .demo-bar { flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
+  .demo-note { display: none; }
+  .demo-jumps { order: 3; width: 100%; }
+  .demo-jump { flex: 1; padding: 9px 4px; }
+  .side { display: none; }
+  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; }
+}
