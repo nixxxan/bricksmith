@@ -646,7 +646,7 @@ function shortsView() {
       <div class="short-meta"><b>${esc(x.title)}</b><span class="muted small">${x.job ? esc(x.job) : x.secs ? `${Math.round(x.secs)}s video` : x.stage === 'script' ? 'story written' : esc(x.stage || '')} · ${new Date(x.updatedAt).toLocaleDateString()}</span></div></button>`).join('');
   return `<div class="tag">Shorts · story videos</div>
     <div class="row"><div class="h1 grow">Make a story Short.</div><button class="btn ghost" data-act="shortsFolder">Open videos folder</button></div>
-    <p class="lead">Standalone Roblox story videos for TikTok, YouTube Shorts and Reels, in the "In this town…" style. Separate from your games. Your AI writes the story, a free voice that runs on this PC narrates it, Roblox avatars act it out in animated scenes recorded in a Studio set, and Bricksmith edits it with captions and music.</p>
+    <p class="lead">Standalone Roblox story videos for TikTok, YouTube Shorts and Reels, in the "In this town…" style. Separate from your games. Bricksmith writes the story, films every line in blocky 3D on this PC, reads it out loud with a free voice, and adds captions and music. Roblox Studio is not needed.</p>
     <div class="slab">
       <div class="h2">New Short</div>
       <div class="field"><label>Idea (optional)</label><textarea class="input" rows="2" data-key="shortIdea" data-bind="shortIdea" placeholder="e.g. a town where your pet can talk for one minute a year. Leave empty and the writer invents a rule.">${esc(S.drafts.shortIdea)}</textarea></div>
@@ -688,7 +688,7 @@ function shortDetail(c) {
       </div>`).join('')}</div>
       <div class="field" style="margin-top:10px"><label>Rewrite with a note (optional)</label><input class="input" data-key="shortExtra" data-bind="shortExtra" value="${esc(S.drafts.shortExtra)}" placeholder="e.g. funnier, a bigger twist, set it at school"/></div>
       <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn" data-act="shortWrite" ${busy ? 'disabled' : ''}>Rewrite</button><button class="btn primary" data-act="shortMake" ${busy ? 'disabled' : ''}>${c.video ? 'Remake video' : 'Make the video'}</button></div>
-      <p class="muted small" style="margin:8px 0 0">Making it records the voice, opens a separate "Shorts set" place in Roblox Studio where the director builds the scenes and plans every shot, then Bricksmith records the avatars acting it out (walking, waving, reacting, camera moving) and edits the MP4. Your games aren't touched.</p>
+      <p class="muted small" style="margin:8px 0 0">Making it records the voice, draws every shot and writes the MP4 on this PC. Your games aren't touched.</p>
     </div>` : '';
   const video = c.videoUrl ? `<div class="slab short-video">
       <video src="${esc(c.videoUrl)}" controls playsinline></video>

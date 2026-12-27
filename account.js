@@ -529,7 +529,7 @@
   document.getElementById('lic-copy-btn').addEventListener('click', function () {
     var val = document.getElementById('lic-input').value.trim();
     if (!val) {
-      Auth.toast('No licence key saved yet.', 'error');
+      Auth.toast('You have no licence key yet. It comes with a paid plan.', 'error');
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -543,27 +543,7 @@
     }
   });
 
-  document.getElementById('licence-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var alertEl = document.getElementById('licence-alert');
-    var btn = document.getElementById('lic-save-btn');
-    setAlert(alertEl, '');
-    btn.disabled = true;
-    btn.textContent = 'Saving…';
-
-    Auth.updateProfile({ licenceKey: document.getElementById('lic-input').value.trim() })
-      .then(function (data) {
-        renderUser(data.user);
-        Auth.toast(data.user.licenceKey ? 'Licence key saved.' : 'Licence key cleared.', 'ok');
-      })
-      .catch(function (err) {
-        setAlert(alertEl, err.message || 'Could not save licence key.', 'error');
-      })
-      .finally(function () {
-        btn.disabled = false;
-        btn.textContent = 'Save key';
-      });
-  });
+  document.getElementById('licence-form').addEventListener('submit', function (e) { e.preventDefault(); });
 
   // --- Game Ideas / Projects ---
 
