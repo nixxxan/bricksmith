@@ -376,20 +376,6 @@
     });
   }
 
-  // 5) Spotlight Hover Glow Tracker on Cards
-  if (!prefersReduced) {
-    var glowCards = document.querySelectorAll('.card');
-    for (var c = 0; c < glowCards.length; c++) {
-      (function (card) {
-        card.addEventListener('mousemove', function (e) {
-          var rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-          card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-        }, { passive: true });
-      })(glowCards[c]);
-    }
-  }
-
   // 6) Interactive 3D Perspective Showcase Carousel
   var carousel = document.getElementById('showcase-carousel');
   if (carousel) {
@@ -467,39 +453,5 @@
 
     renderCarousel(0);
     startAuto();
-  }
-
-  // 7) Live Animated 8-Agent Crew Terminal + Roster Highlight
-  var termLines = document.querySelectorAll('#crew-terminal .term-line');
-  var agentTiles = document.querySelectorAll('[data-agent-idx]');
-  var termStatus = document.getElementById('crew-term-status');
-  if (termLines.length) {
-    var step = 0;
-    var statuses = [
-      'Designer writing DESIGN.md…',
-      'Architect locking contracts & tasks…',
-      'Scripter streaming Luau into Studio MCP…',
-      'Blender Artist exporting VolcanoForge.fbx…',
-      'Playtester walking core loop · 0 errors ✓',
-      'Launch Lead generating thumbnails & Shorts ✓',
-    ];
-    function paintCrewStep(idx) {
-      for (var i = 0; i < termLines.length; i++) {
-        termLines[i].classList.toggle('active', i === idx);
-        termLines[i].classList.toggle('done', i < idx);
-      }
-      for (var a = 0; a < agentTiles.length; a++) {
-        var ai = parseInt(agentTiles[a].getAttribute('data-agent-idx'), 10);
-        agentTiles[a].classList.toggle('is-running', ai === idx);
-      }
-      if (termStatus) termStatus.textContent = statuses[idx % statuses.length];
-    }
-    paintCrewStep(0);
-    if (!prefersReduced) {
-      setInterval(function () {
-        step = (step + 1) % termLines.length;
-        paintCrewStep(step);
-      }, 2400);
-    }
   }
 })();
