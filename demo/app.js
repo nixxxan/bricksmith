@@ -93,7 +93,7 @@ const PROVIDERS = [
     note: 'Pay-as-you-go Claude API with prompt caching to keep costs low.',
     keyUrl: 'https://console.anthropic.com/settings/keys',
     keyHelp: 'Create a key at console.anthropic.com → API Keys, then paste it below.',
-    models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'],
+    models: ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-fable-5-2'],
   },
   {
     id: 'openai', name: 'OpenAI API key', kind: 'key', group: 'api',

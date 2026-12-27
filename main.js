@@ -2,7 +2,6 @@
   var cfg = window.BRICKSMITH || {};
   var links = cfg.BUY || {};
   var Auth = window.BricksmithAuth;
-  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Backward-compatible hash redirects for legacy single-page links (e.g. /#pricing from the desktop app)
   var pathName = window.location.pathname || '';
@@ -84,7 +83,7 @@
         heroAccountBtn.href = '#download';
         heroAccountBtn.onclick = null;
       } else {
-        heroAccountBtn.textContent = 'Start free';
+        heroAccountBtn.textContent = 'Download free';
         heroAccountBtn.href = 'account.html?mode=signup';
         heroAccountBtn.onclick = function (e) {
           if (!Auth) return;
@@ -299,9 +298,16 @@
   window.addEventListener('hashchange', openTarget);
   openTarget();
 
-  // 5) No moving pictures for people who asked their device for less motion
-  if (prefersReduced) {
-    var vids = document.querySelectorAll('video[autoplay]');
-    for (var v = 0; v < vids.length; v++) { vids[v].removeAttribute('autoplay'); vids[v].pause(); }
-  }
+  // 5) Videos show one big play button. The normal controls come once it plays
+  document.querySelectorAll('.clip video').forEach(function (v) {
+    var play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'clip-play';
+    play.setAttribute('aria-label', 'Play the video');
+    play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>';
+    v.controls = false;
+    play.addEventListener('click', function () { v.play(); });
+    v.addEventListener('play', function () { play.hidden = true; v.controls = true; });
+    v.parentNode.appendChild(play);
+  });
 })();

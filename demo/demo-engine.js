@@ -468,7 +468,7 @@ bpy.ops.export_scene.fbx(filepath="assets/magma_press.fbx", use_selection=False)
       providers: {
         bricksmithAi: { label: 'Bricksmith AI', smartModel: 'bricksmith-smart', fastModel: 'bricksmith-fast', hasKey: true },
         claudeCli: { label: 'Claude subscription', smartModel: 'opus', fastModel: 'sonnet' },
-        anthropic: { label: 'Anthropic API', smartModel: 'claude-opus-5-5', fastModel: 'claude-sonnet-5-5', hasKey: false },
+        anthropic: { label: 'Anthropic API', smartModel: 'claude-opus-5-6', fastModel: 'claude-sonnet-5-6', hasKey: false },
         geminiCli: { label: 'Google One / Gemini', smartModel: 'gemini-4-neon-high', fastModel: 'gemini-3.8-flash-medium' },
         codexCli: { label: 'ChatGPT', smartModel: '', fastModel: '' },
         opencodeCli: { label: 'OpenCode CLI', smartModel: '', fastModel: '' },
@@ -1001,7 +1001,7 @@ bpy.ops.export_scene.fbx(filepath="assets/magma_press.fbx", use_selection=False)
         return 'Preview OK (simulated — no real AI tokens spent!)';
       case 'provider:models':
         await sleep(300);
-        return ['bricksmith-smart', 'bricksmith-fast', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gemini-4-neon-high'];
+        return ['bricksmith-smart', 'bricksmith-fast', 'claude-opus-5-6', 'claude-sonnet-5-6', 'gemini-4-neon-high'];
 
       // Studio & Blender
       case 'studio:refresh':
