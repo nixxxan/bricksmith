@@ -198,8 +198,36 @@
     return apiRequest('DELETE', '/api/projects/' + encodeURIComponent(id));
   }
 
+  // Discount code: typed on the pricing page or part of a link. The server decides if it works and what it costs.
+  var DEAL_KEY = 'bricksmith_deal';
+  function getDeal() {
+    try { return JSON.parse(sessionStorage.getItem(DEAL_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function setDeal(deal) {
+    try {
+      if (deal) sessionStorage.setItem(DEAL_KEY, JSON.stringify(deal));
+      else sessionStorage.removeItem(DEAL_KEY);
+    } catch (e) {}
+  }
+  function checkCode(code) {
+    return apiRequest('POST', '/api/deal', { code: code }, { noAuth: true }).then(function (data) {
+      var deal = { code: code, left: data.left, cents: data.firstMonthCents };
+      setDeal(deal);
+      return deal;
+    }, function (err) {
+      setDeal(null);
+      throw err;
+    });
+  }
+  function dealPrice(plan) {
+    var deal = getDeal();
+    return deal && deal.cents && deal.cents[plan] ? '$' + (deal.cents[plan] / 100).toFixed(2) : '';
+  }
+
   function startCheckout(plan, interval) {
     var body = { plan: plan, interval: interval === 'year' ? 'year' : 'month' };
+    var deal = getDeal();
+    if (deal && body.interval === 'month') body.code = deal.code;
     return apiRequest('POST', '/api/create-checkout-session', body).then(function (data) {
       if (!data || !data.url) throw new Error('Could not start Stripe checkout.');
       window.location.href = data.url;
@@ -561,6 +589,9 @@
     updateProject: updateProject,
     deleteProject: deleteProject,
     startCheckout: startCheckout,
+    getDeal: getDeal,
+    checkCode: checkCode,
+    dealPrice: dealPrice,
     openBillingPortal: openBillingPortal,
     cancelSubscription: cancelSubscription,
     resumeSubscription: resumeSubscription,

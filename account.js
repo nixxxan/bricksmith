@@ -340,11 +340,12 @@
         h3.textContent = pm.name;
         var price = document.createElement('div');
         price.className = 'mini-price';
-        price.textContent = isYear ? (pm.yearlyAmt + '/mo') : pm.price;
+        var first = isYear ? '' : Auth.dealPrice(key);
+        price.textContent = isYear ? (pm.yearlyAmt + '/mo') : (first ? first + ' first month' : pm.price);
         var sub = document.createElement('div');
         sub.className = 'mini-price-sub';
-        sub.textContent = isYear ? (pm.yearlyTotal + ' · ' + pm.yearlySave) : '';
-        sub.hidden = !isYear;
+        sub.textContent = isYear ? (pm.yearlyTotal + ' · ' + pm.yearlySave) : (first ? 'Then ' + pm.price + ' until you cancel' : '');
+        sub.hidden = !isYear && !first;
         var ai = document.createElement('p');
         ai.className = 'muted mini-ai';
         ai.textContent = pm.ai;

@@ -41,13 +41,16 @@
       var amtEl = card.querySelector('.amt');
       var oldEl = card.querySelector('.price-old');
       var subEl = card.querySelector('.price-sub');
-      if (amtEl) amtEl.textContent = isYear ? pm.yearlyAmt : pm.monthlyAmt;
+      var perEl = card.querySelector('.per');
+      var first = isYear || !Auth.dealPrice ? '' : Auth.dealPrice(id);
+      if (amtEl) amtEl.textContent = isYear ? pm.yearlyAmt : (first || pm.monthlyAmt);
+      if (perEl) perEl.textContent = first ? 'first month' : '/ month';
       if (oldEl) {
         oldEl.textContent = 'Normally ' + pm.monthlyAmt + '/mo';
-        oldEl.hidden = !isYear;
+        oldEl.hidden = !isYear && !first;
       }
       if (subEl) {
-        subEl.textContent = isYear ? ('Billed ' + pm.yearlyTotal + ' · ' + pm.yearlySave) : 'Billed monthly';
+        subEl.textContent = isYear ? ('Billed ' + pm.yearlyTotal + ' · ' + pm.yearlySave) : (first ? 'Then ' + pm.monthlyAmt + ' every month until you cancel' : 'Billed monthly');
         subEl.classList.toggle('yearly', isYear);
       }
     }
@@ -62,6 +65,48 @@
       updatePlanPrices();
     });
     updatePlanPrices();
+  }
+
+  var codeForm = document.getElementById('code-form');
+  if (codeForm && Auth && Auth.checkCode) {
+    var codeInput = document.getElementById('code-input');
+    var codeNote = document.getElementById('code-note');
+    var codeBtn = codeForm.querySelector('button');
+    var useCode = function (code, fromLink) {
+      if (!code) return;
+      codeBtn.disabled = true;
+      codeNote.className = 'code-note';
+      codeNote.textContent = 'Checking…';
+      Auth.checkCode(code).then(function (deal) {
+        codeNote.className = 'code-note ok';
+        codeNote.textContent = 'Your code works. ' + (deal.left === 1 ? '1 spot' : deal.left + ' spots') + ' left. It lowers the first month of a monthly plan.';
+        billingInterval = 'month';
+        if (fromLink) Auth.toast('Your code works. The first month costs less.', 'ok');
+      }, function (err) {
+        codeNote.className = 'code-note bad';
+        codeNote.textContent = err.message;
+        if (fromLink) Auth.toast(err.message, 'error');
+      }).then(function () {
+        codeBtn.disabled = false;
+        updatePlanPrices();
+      });
+    };
+    codeForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      useCode(codeInput.value.trim());
+    });
+    // a code from a link goes into the box and out of the address bar
+    var linkCode = '';
+    try {
+      linkCode = (new URLSearchParams(window.location.search).get('code') || '').slice(0, 40);
+      if (linkCode) window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+    } catch (e) {}
+    var savedDeal = Auth.getDeal();
+    var startCode = linkCode || (savedDeal && savedDeal.code) || '';
+    if (startCode) {
+      codeInput.value = startCode;
+      useCode(startCode, !!linkCode);
+    }
   }
 
   function refreshUI() {
