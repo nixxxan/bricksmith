@@ -355,6 +355,7 @@ main h2 { margin: 0 0 22px; font-size: clamp(26px, 3vw, 36px); }
 
 .clip { position: relative; }
 .clip.wide video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border: 3px solid var(--edge); border-radius: 6px; background: var(--edge); }
+.clip.wide.game video { aspect-ratio: 16 / 9; }
 .clip-play { position: absolute; inset: 0; margin: auto; width: 92px; height: 92px; padding: 0; display: grid; place-items: center; cursor: pointer; color: var(--accent-ink); background: var(--accent); border: 3px solid var(--edge); border-radius: 50%; }
 .clip-play:hover { background: var(--accent-hi); }
 .clip-play svg { width: 38px; height: 38px; margin-left: 6px; }
@@ -385,7 +386,7 @@ main h2 { margin: 0 0 22px; font-size: clamp(26px, 3vw, 36px); }
 .feat-tall { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border: 4px solid var(--edge); border-radius: 16px; background: var(--edge); }
 .feat-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .feat-pics img { width: 100%; border-radius: 6px; }
-.feat-pics img:first-child { grid-column: 1 / -1; }
+.feat-pics > :first-child { grid-column: 1 / -1; }
 
 .free-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 40px; align-items: center; margin-top: 36px; padding: 22px 26px; background: var(--panel); border: 2px solid var(--edge); }
 .free-row .price { display: flex; align-items: baseline; gap: 8px; }
