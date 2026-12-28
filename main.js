@@ -72,6 +72,8 @@
     var codeInput = document.getElementById('code-input');
     var codeNote = document.getElementById('code-note');
     var codeBtn = codeForm.querySelector('button');
+    // bricksmith.dev/brick turns the deal on by itself, there is no code to show
+    var isLink = function (code) { return /^link:/.test(code); };
     var useCode = function (code, fromLink) {
       if (!code) return;
       codeBtn.disabled = true;
@@ -79,13 +81,13 @@
       codeNote.textContent = 'Checking…';
       Auth.checkCode(code).then(function (deal) {
         codeNote.className = 'code-note ok';
-        codeNote.textContent = 'Your code works. ' + (deal.left === 1 ? '1 spot' : deal.left + ' spots') + ' left. It lowers the first month of a monthly plan.';
+        codeNote.textContent = (isLink(code) ? 'Your deal is on. ' : 'Your code works. ') + (deal.left === 1 ? '1 spot' : deal.left + ' spots') + ' left. It lowers the first month of a monthly plan.';
         billingInterval = 'month';
-        if (fromLink) Auth.toast('Your code works. The first month costs less.', 'ok');
+        if (fromLink) Auth.toast(isLink(code) ? 'Your deal is on. Pick a monthly plan.' : 'Your code works. The first month costs less.', 'ok');
       }, function (err) {
         codeNote.className = 'code-note bad';
-        codeNote.textContent = err.message;
-        if (fromLink) Auth.toast(err.message, 'error');
+        codeNote.textContent = isLink(code) && err.status === 404 ? 'This deal is over.' : err.message;
+        if (fromLink) Auth.toast(codeNote.textContent, 'error');
       }).then(function () {
         codeBtn.disabled = false;
         updatePlanPrices();
@@ -104,7 +106,7 @@
     var savedDeal = Auth.getDeal();
     var startCode = linkCode || (savedDeal && savedDeal.code) || '';
     if (startCode) {
-      codeInput.value = startCode;
+      if (!isLink(startCode)) codeInput.value = startCode;
       useCode(startCode, !!linkCode);
     }
   }
