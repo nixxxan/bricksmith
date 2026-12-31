@@ -1712,6 +1712,7 @@ bpy.ops.export_scene.fbx(filepath="assets/magma_press.fbx", use_selection=False)
 
   // Helper hooks for demo banner & parent website iframe communication
   window.__bsDemo = {
+    db: () => DB, // for the newer parts in app.js
     startLiveBuild: (pid = 'lava-works') => {
       if (!DB.runs[pid]?.running) runSimulatedBuild(pid);
     },
