@@ -1,11 +1,20 @@
 // Bricksmith on the phone. Signs in with the Bricksmith account, finds the computer of the same account, and talks to it directly.
+// It also works while the computer is off: the last games stay readable, and what you write waits on the phone until the computer is there.
 (function () {
   'use strict';
   var API = String((window.BRICKSMITH || {}).API || '').replace(/\/+$/, ''), $ = function (id) { return document.getElementById(id); };
-  var S = { token: '', user: null, page: 'start', pc: null, url: '', pass: '', home: null, game: null, id: '', ai: '', draft: '', say: '', kind: 'build', err: '', lost: false, full: {}, pics: {}, busy: false };
+  var S = { token: '', user: null, page: 'home', pc: null, url: '', pass: '', home: null, game: null, id: '', ai: '', draft: '', say: '', kind: 'build', err: '', lost: false, full: {}, pics: {}, busy: false, tab: 'games', found: false, shut: false, pop: '', fails: 0, noplan: false, wait: [], looks: {}, look: 0 };
+  var EMPTY = { computer: '', studio: { ok: false }, user: '', games: [], ais: { list: [], chosen: '' } }, M = { games: {} };
   try { S.token = localStorage.getItem('bricksmith_token') || ''; } catch (e) {}
+  // ---------- what the phone remembers (only on this phone, gone after signing out) ----------
+  function remember() {
+    if (!S.token) return; M.home = S.home === EMPTY ? null : S.home; M.wait = S.wait; M.name = S.name;
+    if (S.game && S.id) { M.games[S.id] = Object.assign({}, S.game, { now: null, looks: [], wait: null, talk: S.game.talk.slice(-20), seen: Date.now() }); Object.keys(M.games).sort(function (a, b) { return M.games[b].seen - M.games[a].seen; }).slice(12).forEach(function (k) { delete M.games[k]; }); }
+    try { localStorage.setItem('bs_phone', JSON.stringify(M)); } catch (e) { M.games = {}; try { localStorage.setItem('bs_phone', JSON.stringify(M)); } catch (x) {} }
+  }
+  function recall() { try { M = JSON.parse(localStorage.getItem('bs_phone') || '') || M; } catch (e) {} M.games = M.games || {}; S.wait = M.wait || []; S.name = M.name || ''; S.home = M.home || EMPTY; S.home.games.forEach(function (g) { g.busy = false; }); S.ai = S.home.ais.chosen || ''; if (window.caches) S.home.games.forEach(function (g) { caches.open('bs-pictures').then(function (c) { return c.match('/app/pic/' + g.id); }).then(function (r) { return r && r.blob(); }).then(function (b) { if (b && !S.pics[g.id]) { S.pics[g.id] = { at: 0, src: URL.createObjectURL(b) }; draw(); } }).catch(function () {}); }); }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-  var P = { back: 'M15 5l-7 7 7 7', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4.500 20c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500', up: 'M12 19V5M6 11l6-6 6 6', down: 'M7 10l5 5 5-5', next: 'M9 5l7 7-7 7', ok: 'M5 12.500l4.500 4.500L19 7.500' };
+  var P = { back: 'M15 5l-7 7 7 7', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4.500 20c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500', up: 'M12 19V5M6 11l6-6 6 6', x: 'M6 6l12 12M18 6L6 18', home: 'M4 11l8-7 8 7v8.500a.5.500 0 01-.5.500H15v-6H9v6H4.500a.5.500 0 01-.5-.500z', plus: 'M12 4.500v15M4.500 12h15', down: 'M7 10l5 5 5-5', next: 'M9 5l7 7-7 7', ok: 'M5 12.500l4.500 4.500L19 7.500' };
   var icon = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }, brick = '<span class="bk" aria-hidden="true"></span>';
   var logo = function (l, name) { return l === 'claude' || l === 'gemini' || l === 'openai' ? '<img src="/img/ai/' + l + '.svg" alt=""' + (l === 'openai' ? ' class="mono"' : '') + '>' : l === 'bricksmith' ? brick : '<span>' + esc((name || '?')[0]) + '</span>'; };
   var toastT; function toast(t) { $('toast').textContent = t; $('toast').className = 'on'; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').className = ''; }, 3500); }
@@ -22,7 +31,7 @@
       .catch(function () { var e = new Error('Your computer did not answer.'); e.lost = true; throw e; })
       .then(function (r) { if (r.status >= 500 && r.status !== 503) { var l = new Error('Your computer did not answer.'); l.lost = true; throw l; } return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Something went wrong.'); e.again = j.again; throw e; } return j; }); });
   }
-  function signOut(quiet) { if (!quiet && S.token) account('POST', '/api/auth/logout', {}).catch(function () {}); S.token = S.pass = S.url = ''; S.home = S.game = S.pc = null; S.pics = {}; try { localStorage.removeItem('bricksmith_token'); localStorage.removeItem('bricksmith_user'); } catch (e) {} S.page = 'login'; draw(); }
+  function signOut(quiet) { if (!quiet && S.token) account('POST', '/api/auth/logout', {}).catch(function () {}); S.token = S.pass = S.url = ''; S.game = S.pc = null; S.home = EMPTY; S.pics = {}; S.looks = {}; S.wait = []; S.name = S.ai = S.id = ''; S.found = S.shut = S.noplan = S.lost = false; M = { games: {} }; sheet(''); if (window.caches) caches.delete('bs-pictures'); try { localStorage.removeItem('bricksmith_token'); localStorage.removeItem('bricksmith_user'); localStorage.removeItem('bs_phone'); } catch (e) {} S.page = 'login'; draw(); }
   var connecting = null;
   function connect() {
     return connecting = connecting || (function () {
@@ -42,70 +51,110 @@
   }
   function trouble(e) {
     if (e.status === 401) return signOut(true);
-    if (e.status === 402) { S.page = 'plan'; S.err = e.message; return draw(); }
-    if (e.lost) { S.lost = true; if (!S.home || S.page === 'start') S.page = 'off'; return draw(); }
+    if (e.status === 402) { S.noplan = true; if (!S.shut) popup(); return draw(); }
+    if (e.lost || e.status === 429 || e.status === 503 || !e.status && /^No connection/.test(e.message)) { S.lost = true; S.found = false; S.fails++; if (!S.shut && S.fails === 1) popup(); return draw(); }
     throw e;
+  }
+  /** "Connect your computer". The X closes it, and the app goes on without the computer. */
+  function popup() {
+    S.pop = S.noplan ? 'plan' : 'off';
+    sheet('<div class="ptop"><h2>' + (S.noplan ? 'This comes with Bricksmith Studio' : 'Connect your computer') + '</h2><button class="round fill" data-do="shut" aria-label="Close">' + icon('x') + '</button></div>' + (S.noplan ? '<p class="soft">You can look around here. To build from your phone you need the Studio plan.</p><a class="main link" href="/pricing.html">See the plans</a>' : '<p class="soft">Your computer does the building. You can look around without it, and what you write waits until it is there.</p><ol><li>Open <b>Bricksmith</b> on your computer.</li><li>Sign in with this same account.</li><li>Go to <b>Settings</b>, <b>On your phone</b>, and switch it on.</li></ol><button class="main" data-do="again">Try now</button>'));
   }
 
   // ---------- keeping the page fresh ----------
   var timer, round = 0;
   function tick(now) {
-    clearTimeout(timer); if (!S.token || S.page === 'login' || S.page === 'plan') return;
-    var wait = S.page === 'game' ? 2500 : S.page === 'off' ? 12000 : 6000;
+    clearTimeout(timer); if (!S.token || S.page === 'login' || S.noplan) return;
+    var wait = S.lost ? Math.min(60000, 5000 + S.fails * 3000) : S.page === 'game' ? 2500 : 6000;
     if (!now) { timer = setTimeout(function () { tick(true); }, wait); return; }
     if (document.hidden) return;
     var mine = ++round, id = S.page === 'game' ? S.id : '';
     pc(id ? '/app/game?game=' + encodeURIComponent(id) : '/app/home').then(function (r) {
-      if (mine !== round) return; S.lost = false;
-      if (id) { if (id === S.id && S.page === 'game') { if (r.error && (!S.game || S.game.error !== r.error)) toast(r.error); S.game = r; } } else { S.home = r; if (S.page === 'start' || S.page === 'off') S.page = 'home'; if (!S.ai) S.ai = (r.ais.list.find(function (a) { return a.id === r.ais.chosen; }) || r.ais.list[0] || {}).id || ''; }
-      draw(); pictures();
-    }).catch(function (e) { if (mine !== round) return; try { trouble(e); } catch (x) { toast(x.message); if (id) { S.page = 'home'; S.game = null; } draw(); } }).finally(function () { if (mine === round) tick(); });
+      if (mine !== round) return; S.lost = false; S.found = true; S.fails = 0; if (S.pop === 'off') sheet('');
+      if (id) { if (id === S.id && S.page === 'game') { if (r.error && (!S.game || S.game.error !== r.error)) toast(r.error); S.game = r; } } else { S.home = r; S.name = r.user || S.name; if (!theAi(S.ai)) S.ai = (r.ais.list.find(function (a) { return a.id === r.ais.chosen; }) || r.ais.list[0] || {}).id || ''; }
+      remember(); draw(); pictures(); album(); post();
+    }).catch(function (e) { if (mine !== round) return; try { trouble(e); } catch (x) { toast(x.message); if (id) { delete M.games[id]; S.page = 'home'; S.id = ''; S.game = null; } draw(); } }).finally(function () { if (mine === round) tick(); });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { S.fails = Math.min(S.fails, 1); tick(true); } }); addEventListener('online', function () { tick(true); });
+  // ---------- what waits for the computer: one after the other, and never twice by itself ----------
+  function hold(x) { x.key = Date.now() + '' + Math.random(); S.wait.push(x); remember(); toast('Saved. It is sent when your computer is there.'); draw(); }
+  function post() {
+    if (S.busy || S.lost || !S.found) return; var x = S.wait.find(function (w) { return !w.err; }); if (!x) return;
+    if (S.home.games.some(function (g) { return g.busy && (x.what === 'new' || g.id === x.game); }) || S.game && S.game.now && S.game.id === x.game) return;
+    x.err = 'Maybe sent already. Look at the game first.'; S.busy = true; remember();
+    pc('/app/do', { what: x.what, game: x.game, text: x.text, ai: x.ai, name: x.name }).then(function () { S.busy = false; S.wait = S.wait.filter(function (w) { return w !== x; }); toast('Your computer starts on: ' + x.text.slice(0, 40)); remember(); tick(true); }, function (e) { S.busy = false; if (!e.lost && !e.status) x.err = e.message; else if (!S.pass) x.err = ''; remember(); draw(); });
+  }
   function pictures() {
-    var want = S.page === 'game' && S.game ? [S.game] : S.home ? S.home.games : [];
+    var want = S.page === 'game' && S.game ? [S.game] : S.home.games;
     want.forEach(function (g) {
       var had = S.pics[g.id]; if (!g.pic || (had && had.at === g.pic)) return; S.pics[g.id] = { at: g.pic, src: had && had.src };
-      fetch(S.url + '/app/picture?game=' + encodeURIComponent(g.id), { headers: { Authorization: 'Bearer ' + S.pass } }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (had && had.src) URL.revokeObjectURL(had.src); S.pics[g.id].src = URL.createObjectURL(b); draw(); }).catch(function () { delete S.pics[g.id]; });
+      fetch(S.url + '/app/picture?game=' + encodeURIComponent(g.id), { headers: { Authorization: 'Bearer ' + S.pass } }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (window.caches) caches.open('bs-pictures').then(function (c) { return c.put('/app/pic/' + g.id, new Response(b)); }).catch(function () {}); if (had && had.src) URL.revokeObjectURL(had.src); S.pics[g.id].src = URL.createObjectURL(b); draw(); }).catch(function () { delete S.pics[g.id]; });
     });
   }
 
+  /** Every picture the AI took of this game. The newest one is big; press a small one to see it big. */
+  function album() {
+    var g = S.game; if (S.page !== 'game' || !g || !g.looks || !S.found) return;
+    g.looks.forEach(function (at) { var k = g.id + at; if (S.looks[k]) return; S.looks[k] = 'wait'; fetch(S.url + '/app/picture?game=' + encodeURIComponent(g.id) + '&at=' + at, { headers: { Authorization: 'Bearer ' + S.pass } }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { S.looks[k] = URL.createObjectURL(b); draw(); }).catch(function () { delete S.looks[k]; }); });
+  }
+
   // ---------- pages ----------
+  // Pictures that Bricksmith's Create page made. Pressing one only writes the sentence for you.
+  var IDEAS = [['eggs', 'Hatch eggs and raise giant dogs'], ['dragon', 'Fight a dragon for its glowing sword'], ['volcano', 'Run before the volcano gets you'], ['treasure', 'Dig up treasure on pirate islands'], ['monster', 'Hide from a monster in the dark'], ['scythe', 'Scythe duels with huge attacks']];
   var pcName = function () { var n = (S.pc && S.pc.name) || (S.home && S.home.computer) || ''; return !n || n === 'Computer' ? 'computer' : n; };
-  var status = function () { return '<span class="pc"><span class="dot' + (S.lost ? ' no' : '') + '"></span>' + (S.lost ? 'Looking for your ' + esc(pcName()) + '…' : 'Connected to your ' + esc(pcName())) + '</span>'; };
+  var status = function () { return '<button class="pc" data-do="connect">' + (S.noplan ? 'See what the Studio plan can do here' : S.found ? 'Connected to your ' + esc(pcName()) : S.lost ? 'Not connected. <u>Connect your computer</u>' : 'Looking for your ' + esc(pcName()) + '…') + '</button>'; };
+  var waiting = function (id) { return S.wait.filter(function (w) { return id ? w.game === id : w.what === 'new' || !S.home.games.some(function (g) { return g.id === w.game; }); }).map(function (w) { return '<div class="hold"><div><b>' + esc(w.text) + '</b><small>' + esc(w.err || 'Waits for your computer') + '</small></div>' + (w.err ? '<button class="more" data-do="resend" data-k="' + w.key + '">Send</button>' : '') + '<button class="round" data-do="drop" data-k="' + w.key + '" aria-label="Delete">' + icon('x') + '</button></div>'; }).join(''); };
   var theAi = function (id) { return ((S.home && S.home.ais.list) || []).find(function (a) { return a.id === id; }); };
   var pic = function (g) { var p = S.pics[g.id]; return p && p.src ? '<img class="pic" src="' + p.src + '" alt="">' : '<span class="pic">' + esc((g.name || '?')[0].toUpperCase()) + '</span>'; };
   var pages = {
-    start: function () { return '<div class="mid"><div class="logo">' + brick + 'Bricksmith</div><h1>Looking for your computer…</h1></div>'; },
-    login: function () { return '<form class="mid" id="login"><div class="logo">' + brick + 'Bricksmith</div><h1>Build your Roblox game from your phone</h1><p class="soft">Sign in with the same account as on your computer.</p><label>Email or username<input id="who" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" role="alert">' + esc(S.err) + '</p><button class="main"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Signing in…' : 'Sign in') + '</button><p class="soft">No account yet? <a href="/account.html">Make one</a></p></form>'; },
-    plan: function () { return '<div class="mid"><div class="logo">' + brick + 'Bricksmith</div><h1>This comes with Bricksmith Studio</h1><p class="soft">Your plan does not have building from your phone.</p><a class="main" style="display:grid;place-items:center;text-decoration:none" href="/pricing.html">See the plans</a><button class="quiet" data-do="out">Sign out</button></div>'; },
-    off: function () { return '<div class="mid"><div class="logo">' + brick + 'Bricksmith</div><h1>Your computer is not connected</h1><ol><li>Turn on your computer and open <b>Bricksmith</b>.</li><li>Sign in there with this same account.</li><li>Go to <b>Settings</b>, then <b>On your phone</b>, and switch it on.</li></ol><p class="soft">This page connects by itself. The first time can take a minute.</p><button class="main" data-do="again">Try now</button>' + '<button class="quiet" data-do="out">Sign out</button></div>'; },
+    login: function () { return '<div class="band tall"><div class="logo">' + brick + 'Bricksmith</div><h1>Build your Roblox game from your phone</h1></div><form class="paper" id="login"><p class="soft">Sign in with the same account as on your computer.</p><label>Email or username<input id="who" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" role="alert">' + esc(S.err) + '</p><button class="main"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Signing in…' : 'Sign in') + '</button><p class="soft">No account yet? <a href="/account.html">Make one</a></p></form>'; },
     home: function () {
-      var h = S.home, a = theAi(S.ai), busy = h.games.filter(function (g) { return g.busy; }), rest = h.games.filter(function (g) { return !g.busy; });
-      var row = function (g) { return '<button class="game" data-do="open" data-id="' + esc(g.id) + '">' + pic(g) + '<div><b>' + esc(g.name) + '</b><small' + (g.busy ? ' class="busy"' : '') + '>' + (g.busy ? 'Building now' : g.last === 'failed' ? 'Not finished' : !g.here ? 'Plan it on your computer first' : g.pieces ? g.pieces + (g.pieces === 1 ? ' piece' : ' pieces') + ' built' : 'Ready to build') + '</small></div>' + icon('next') + '</button>'; };
-      return '<div class="top"><div class="logo g">' + brick + 'Bricksmith</div><button class="round fill" data-do="me" aria-label="Your account">' + icon('user') + '</button></div><div class="hello">' + status() + '<h1>What do you want to build?</h1></div>' +
-        '<div class="box"><textarea id="draft" aria-label="What do you want to build?" placeholder="A dragon I can ride over a lava world">' + esc(S.draft) + '</textarea><div class="row">' + (a ? '<button class="chip" data-do="ais" aria-label="Choose the AI">' + logo(a.logo, a.name) + '<span>' + esc(a.name) + '</span>' + icon('down') + '</button>' : '<small>Connect an AI on your computer first.</small>') + '<button class="go" data-do="new" aria-label="Build it"' + (a && S.draft.trim() && !S.busy ? '' : ' disabled') + '>' + icon('up') + '</button></div></div>' +
-        (busy.length ? '<h2 class="sec">Building now</h2>' + busy.map(row).join('') : '') + (rest.length ? '<h2 class="sec">Your games</h2>' + rest.map(row).join('') : '');
+      var h = S.home, games = h.games.slice().sort(function (a, b) { return !!b.busy - !!a.busy; }), none = !games.length && !waiting(''), tab = none ? 'ideas' : S.tab;
+      var card = function (g) { return '<button class="card game" data-do="open" data-id="' + esc(g.id) + '">' + pic(g) + '<b>' + esc(g.name) + '</b><small' + (g.busy ? ' class="busy"' : '') + '>' + (g.busy ? 'Building now' : g.last === 'failed' ? 'Not finished' : !g.here ? 'Needs its plan' : g.pieces ? g.pieces + (g.pieces === 1 ? ' piece' : ' pieces') + ' built' : 'Ready to build') + '</small></button>'; };
+      var idea = function (x) { return '<button class="card" data-do="idea" data-v="' + esc(x[1]) + '"><img class="pic" src="/img/ideas/' + x[0] + '.webp" alt="" loading="lazy"><span class="idea">' + esc(x[1]) + '</span></button>'; };
+      return '<div class="band"><div class="logo">' + brick + 'Bricksmith</div><button class="find" data-do="make"><span>' + esc(S.draft.trim() || 'What do you want to build?') + '</span><i>Build</i></button></div>' +
+        (none ? '' : '<div class="tabs" role="tablist">' + [['games', 'Your games'], ['ideas', 'Ideas']].map(function (t) { return '<button role="tab" data-do="tab" data-v="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('') + '</div>') +
+        '<div class="in">' + (none ? '<h2 class="sec">Start with one of these</h2>' : '') + (tab === 'games' ? waiting('') + '<div class="grid">' + games.map(card).join('') + '</div>' : '<div class="grid">' + IDEAS.map(idea).join('') + '</div>') + '</div>';
+    },
+    // like ordering a ride: say where to, pick who does it, go
+    make: function () {
+      var list = S.home.ais.list;
+      return '<div class="band"><div class="top"><button class="round" data-do="home" aria-label="Back">' + icon('back') + '</button><h2>New game</h2><span class="round"></span></div></div><div class="paper"><label for="draft">What do you want to build?</label><textarea id="draft" placeholder="A dragon I can ride over a lava world">' + esc(S.draft) + '</textarea>' +
+        '<h2 class="sec">Who builds it?</h2>' + (list.length ? '<div class="ais">' + aiRows(list, S.ai) + '</div>' : '<p class="soft">' + (S.found ? 'Connect an AI in Bricksmith on your computer first.' : 'The AI that is chosen on your computer.') + '</p>') + '</div>';
     },
     game: function () {
-      var g = S.game, head = '<div class="top"><button class="round" data-do="home" aria-label="Back">' + icon('back') + '</button><h2>' + esc(g ? g.name : '') + '</h2><span class="round"></span></div>'; if (!g) return head;
-      var p = S.pics[g.id], out = head + (S.lost ? '<p style="margin-bottom:10px">' + status() + '</p>' : '') + (p && p.src ? '<img class="look" src="' + p.src + '" alt="The newest picture of your game">' : '');
+      var g = S.game, bar = '<div class="over"><button class="round" data-do="home" aria-label="Back">' + icon('back') + '</button></div>'; if (!g) return bar + '<div class="shot"></div><div class="paper">' + (S.lost ? '<p class="soft">This game opens when your computer is connected.</p>' + status() : '') + '</div>';
+      var have = (g.looks || []).filter(function (at) { return /^blob/.test(S.looks[g.id + at] || ''); }).reverse(), on = have.indexOf(S.look) >= 0 ? S.look : have[0] || 0, p = S.pics[g.id], big = on ? S.looks[g.id + on] : p && p.src, clock = function (t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }, out = bar + (big ? '<button class="shot" data-do="zoom" aria-label="Show the picture big"><img class="look" src="' + big + '" alt="Your game">' + (on ? '<em>' + clock(on) + '</em>' : '') + '</button>' : '<div class="shot"><span>' + (g.now ? 'The first picture comes soon' : 'No picture yet') + '</span></div>') + '<div class="paper">' + (have.length > 1 ? '<div class="looks">' + have.map(function (at) { return '<button data-do="look1" data-at="' + at + '" class="' + (at === on ? 'on' : '') + '" aria-label="Picture from ' + clock(at) + '" aria-pressed="' + (at === on) + '"><img src="' + S.looks[g.id + at] + '" alt=""></button>'; }).join('') + '</div>' : '') + '<h1 class="name">' + esc(g.name) + '</h1>' + (S.found ? '' : status());
       var talk = g.talk.map(function (t, i) { var long = !t.me && t.text.length > 420 && !S.full[i], x = long ? t.text.slice(0, 380).replace(/\s+\S*$/, '') + '…' : t.text; return '<div class="' + (t.me ? 'me' : 'it') + '"><p class="' + (t.bad && !/^Stopped/.test(t.text) ? 'bad' : t.undone ? 'gone' : '') + '">' + esc(x) + '</p>' + (long ? '<button class="more" data-do="full" data-i="' + i + '">Show all</button>' : '') + '</div>'; }).join('');
-      out += '<div class="talk">' + talk + '</div>';
+      var chat = '<div class="talk">' + talk + '</div>' + waiting(g.id);
       if (g.now) {
-        var s = g.now.steps, n = s ? s.list.length : 0, at = s ? Math.min(s.at, n) : 0, far = n ? at / n * 100 : 0;
-        out += '<div class="live"><div class="who">' + (g.now.who ? logo(g.now.logo, g.now.who) + esc(g.now.who) + ' is building' : 'Building') + '</div><h1>' + esc(s ? s.list[Math.min(at, n - 1)] : g.now.title) + '</h1>' + (n ? '<small>Step ' + Math.min(at + 1, n) + ' of ' + n + '</small>' : '') +
-          '<div class="road' + (n ? '' : ' wait') + '"><i></i>' + (n ? '<u style="width:' + far + '%"></u>' + s.list.map(function (_, i) { return '<s class="' + (i < at ? 'on' : '') + '" style="left:' + (i + 1) / n * 100 + '%"></s>'; }).join('') : '') + '<span class="bk" style="left:' + far + '%"></span></div>' +
-          (g.wait ? '<p class="note">' + esc(g.wait.why) + ' It goes on by itself at ' + new Date(g.wait.until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.</p>' : g.now.writing ? '<p class="note">' + esc(g.now.writing.replace(/\s+/g, ' ').slice(-170)) + '</p>' : '') + '<button class="quiet" data-do="stop"' + (S.stopping ? ' disabled' : '') + '>' + (S.stopping ? 'Stopping…' : 'Stop') + '</button></div>';
-      } else { S.stopping = false; out += '<div class="acts">' + (g.canGoOn ? '<button class="quiet" data-do="goon">Go on with this</button>' : '') + (g.canUndo ? '<button class="quiet" data-do="undo">Take it back</button>' : '') + '</div>'; if (!g.here) out += '<p class="soft">This game still needs its plan. Finish that on your computer, then you can build here.</p>'; }
-      return out;
+        var s = g.now.steps, n = s ? s.list.length : 0, at = s ? Math.min(s.at, n) : 0;
+        out += '<div class="live"><div class="who">' + (g.now.who ? logo(g.now.logo, g.now.who) : '') + '<div><b>' + (g.now.who ? esc(g.now.who) + ' is building' : 'Building') + '</b><small>' + (n ? 'Step ' + Math.min(at + 1, n) + ' of ' + n : esc(g.now.title)) + '</small></div><button class="quiet" data-do="stop"' + (S.stopping ? ' disabled' : '') + '>' + (S.stopping ? 'Stopping…' : 'Stop') + '</button></div>' +
+          '<div class="road' + (n ? '' : ' wait') + '"><i></i>' + (n ? '<u style="width:' + (at + .5) / n * 100 + '%"></u>' : '') + '</div>' +
+          (n ? '<ol class="way">' + s.list.map(function (t, i) { return '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"><b>' + (i < at ? icon('ok') : i + 1) + '</b><div>' + esc(t) + (i === at && g.now.writing && !g.wait ? '<small>' + esc(g.now.writing.replace(/\s+/g, ' ').slice(-120)) + '</small>' : '') + '</div></li>'; }).join('') + '</ol>' : g.now.writing && !g.wait ? '<p class="note">' + esc(g.now.writing.replace(/\s+/g, ' ').slice(-170)) + '</p>' : '') +
+          (g.wait ? '<p class="note">' + esc(g.wait.why) + ' It goes on by itself at ' + clock(g.wait.until) + '.</p>' : '') + '</div>' + chat;
+      } else { S.stopping = false; out += chat + '<div class="acts">' + (g.canGoOn ? '<button class="quiet" data-do="goon">Go on with this</button>' : '') + (g.canUndo ? '<button class="quiet" data-do="undo">Take it back</button>' : '') + '</div>'; if (!g.here) out += '<p class="soft">This game still needs its plan. Finish that on your computer, then you can build here.</p>'; }
+      return out + '</div>';
     },
-    me: function () { var look = document.documentElement.dataset.look || ''; return '<div class="top"><button class="round" data-do="home" aria-label="Back">' + icon('back') + '</button><h2>You</h2><span class="round"></span></div><div class="line"><span class="soft">Account</span><b>' + esc(S.home.user) + '</b></div><div class="line"><span class="soft">Computer</span><b>' + esc(S.lost ? 'Not connected' : pcName()) + '</b></div><div class="line"><span class="soft">Roblox Studio</span><b>' + (S.home.studio.ok ? 'Open' : 'Opens when you build') + '</b></div><h2 class="sec" style="margin-bottom:12px">Colours</h2><div class="pick3">' + [['', 'Phone'], ['light', 'Light'], ['dark', 'Dark']].map(function (x) { return '<button data-do="look" data-v="' + x[0] + '" class="' + (x[0] === look ? 'on' : '') + '" aria-pressed="' + (x[0] === look) + '">' + x[1] + '</button>'; }).join('') + '</div>' + '<button class="quiet" style="width:100%;margin-top:12px" data-do="out">Sign out</button>'; },
+    me: function () { var look = document.documentElement.dataset.look || ''; return '<div class="band tall me"><div class="face">' + esc((S.name || '?')[0].toUpperCase()) + '</div><h1>' + esc(S.name || 'Signed in') + '</h1></div><div class="paper"><div class="line"><span>Computer</span>' + (S.found ? '<b>' + esc(pcName()) + '</b>' : '<button class="more" data-do="connect">Connect</button>') + '</div><div class="line"><span>Roblox Studio</span><b>' + (S.found && S.home.studio.ok ? 'Open' : 'Opens when you build') + '</b></div><h2 class="sec">Colours</h2><div class="pick3">' + [['', 'Phone'], ['light', 'Light'], ['dark', 'Dark']].map(function (x) { return '<button data-do="look" data-v="' + x[0] + '" class="' + (x[0] === look ? 'on' : '') + '" aria-pressed="' + (x[0] === look) + '">' + x[1] + '</button>'; }).join('') + '</div>' + install() + '<button class="quiet wide" data-do="out">Sign out</button></div>'; },
   };
+  // ---------- as an app on the home screen ----------
+  var ask = null, alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (S.page === 'me') draw(); });
+  function install() { return alone ? '' : '<h2 class="sec" style="margin-bottom:8px">On your home screen</h2>' + (ask ? '<button class="quiet" style="width:100%" data-do="install">Add Bricksmith</button>' : '<p class="soft">' + (/iPhone|iPad/.test(navigator.userAgent) ? 'In Safari press Share, then <b>Add to Home Screen</b>.' : 'In your browser\'s menu choose <b>Add to Home screen</b>.') + '</p>'); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).catch(function () {});
+
+  function bottom() {
+    var g = S.home.games.find(function (x) { return x.busy; }), t = function (d, i, n) { return '<button data-do="' + d + '" class="' + (S.page === (d === 'gohome' ? 'home' : d) ? 'on' : '') + '">' + icon(i) + n + '</button>'; };
+    var strip = S.page !== 'home' ? '' : g && S.found ? '<button class="strip" data-do="open" data-id="' + esc(g.id) + '">' + pic(g) + '<div><b>' + esc(g.name) + '</b><small>Building now</small></div><i>Watch</i></button>' : S.noplan ? '<button class="strip" data-do="connect"><div><b>Build from your phone</b><small>Comes with the Studio plan</small></div><i>See</i></button>' : S.lost ? '<button class="strip" data-do="connect"><div><b>Computer not connected</b><small>It does the building</small></div><i>Connect</i></button>' : '';
+    return strip + '<nav class="bar">' + t('gohome', 'home', 'Home') + '<button class="big" data-do="make" aria-label="New game">' + icon('plus') + '</button>' + t('me', 'user', 'You') + '</nav>';
+  }
   function foot() {
+    if (S.page === 'home' || S.page === 'me') return bottom();
+    if (S.page === 'make') { var who = theAi(S.ai); return '<div class="order"><button class="main" data-do="new"' + ((who || !S.found) && S.draft.trim() && !S.busy ? '' : ' disabled') + '>' + (S.busy ? 'Starting…' : S.found && who ? 'Build with ' + esc(who.name) : 'Build it') + '</button></div>'; }
     if (S.page !== 'game' || !S.game || S.game.now || !S.game.here) return '';
     var a = theAi(S.game.ai) || theAi(S.home && S.home.ais.chosen);
-    return '<div class="kind"><button data-do="kind" data-v="build" class="' + (S.kind === 'build' ? 'on' : '') + '" aria-pressed="' + (S.kind === 'build') + '">Build</button><button data-do="kind" data-v="ask" class="' + (S.kind === 'ask' ? 'on' : '') + '" aria-pressed="' + (S.kind === 'ask') + '">Ask</button>' + (a ? '<button class="chip" style="margin-left:auto;min-height:40px" data-do="ais" aria-label="Choose the AI">' + logo(a.logo, a.name) + '<span>' + esc(a.name) + '</span></button>' : '') + '</div><div class="say"><textarea id="say" rows="1" aria-label="Write to your AI" placeholder="' + (S.kind === 'ask' ? 'Ask about your game' : 'What should come next?') + '">' + esc(S.say) + '</textarea><button class="go" data-do="send" aria-label="Send"' + (S.say.trim() && !S.busy ? '' : ' disabled') + '>' + icon('up') + '</button></div>';
+    return '<div class="write"><div class="kind"><button data-do="kind" data-v="build" class="' + (S.kind === 'build' ? 'on' : '') + '" aria-pressed="' + (S.kind === 'build') + '">Build</button><button data-do="kind" data-v="ask" class="' + (S.kind === 'ask' ? 'on' : '') + '" aria-pressed="' + (S.kind === 'ask') + '">Ask</button>' + (a ? '<button class="chip" style="margin-left:auto;min-height:40px" data-do="ais" aria-label="Choose the AI">' + logo(a.logo, a.name) + '<span>' + esc(a.name) + '</span></button>' : '') + '</div><div class="say"><textarea id="say" rows="1" aria-label="Write to your AI" placeholder="' + (S.kind === 'ask' ? 'Ask about your game' : 'What should come next?') + '">' + esc(S.say) + '</textarea><button class="go" data-do="send" aria-label="Send"' + (S.say.trim() && !S.busy ? '' : ' disabled') + '>' + icon('up') + '</button></div></div>';
   }
   var was = {}, shown = '';
   function put(el, key, html) { if (was[key] === html) return; var f = document.activeElement, id = f && el.contains(f) ? f.id : '', v = id && f.value, a = id && f.selectionStart, b = id && f.selectionEnd; el.innerHTML = was[key] = html; if (id && $(id)) { $(id).focus({ preventScroll: true }); if ('value' in $(id) && v != null) { $(id).value = v; try { $(id).setSelectionRange(a, b); } catch (e) {} } } }
@@ -113,37 +162,40 @@
     if (S.page === 'login' && shown === 'login' && $('who') && !S.redo) { document.querySelector('.err').textContent = S.err; document.querySelector('#login .main').disabled = S.busy; document.querySelector('#login .main').textContent = S.busy ? 'Signing in…' : 'Sign in'; return; }
     var v = $('view'), end = v.scrollHeight - v.scrollTop - v.clientHeight < 90, name = S.page + S.id, fresh = shown !== name;
     put(v, 'view', pages[S.page]()); put($('foot'), 'foot', foot()); grow();
-    if (S.page === 'game' ? fresh && S.game || end && !fresh : false) v.scrollTop = v.scrollHeight; else if (fresh) v.scrollTop = 0;
+    if (S.page === 'game' && S.game && !S.game.now ? fresh || end : false) v.scrollTop = v.scrollHeight; else if (fresh) v.scrollTop = 0;
     if (S.page !== 'game' || S.game) shown = name;
   }
   function grow() { var t = $('say') || $('draft'); if (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } }
-  function sheet(html) { $('sheet').innerHTML = html ? '<div class="up" role="dialog" aria-modal="true">' + html + '</div>' : ''; $('sheet').hidden = !html; }
+  function sheet(html) { if (!html || html.indexOf('ptop') < 0) S.pop = ''; $('sheet').innerHTML = html ? '<div class="up" role="dialog" aria-modal="true">' + html + '</div>' : ''; $('sheet').hidden = !html; }
+  function aiRows(list, cur) { return list.map(function (a) { return '<button class="ai' + (a.id === cur ? ' on' : '') + '" data-do="pick" data-id="' + esc(a.id) + '" aria-pressed="' + (a.id === cur) + '"><span class="face">' + (a.logo === 'team' ? esc(list.length - 1) : logo(a.logo, a.name)) + '</span><div><b>' + esc(a.name) + '</b><small>' + esc(a.note) + '</small></div></button>'; }).join(''); }
   function aiSheet() {
     var cur = S.page === 'game' ? S.pick || S.game.ai || S.home.ais.chosen : S.ai;
-    sheet('<h2>Who builds it?</h2>' + S.home.ais.list.map(function (a) { return '<button class="ai" data-do="pick" data-id="' + esc(a.id) + '"><span class="face">' + (a.logo === 'team' ? esc(S.home.ais.list.length - 1) : logo(a.logo, a.name)) + '</span><div><b>' + esc(a.name) + '</b><small>' + esc(a.note) + '</small></div>' + (a.id === cur ? icon('ok') : '') + '</button>'; }).join(''));
+    sheet('<h2>Who builds it?</h2><div class="ais">' + aiRows(S.home.ais.list, cur) + '</div>');
   }
-  function run(body, then) { if (S.busy) return; S.busy = true; draw(); return pc('/app/do', body).then(function (r) { S.busy = false; then && then(r); tick(true); }, function (e) { S.busy = false; if (e.lost) S.lost = true; toast(e.message); draw(); }); }
-  function open(id) { S.id = id; S.page = 'game'; S.game = null; S.full = {}; S.say = ''; S.pick = ''; S.stopping = false; draw(); tick(true); history.pushState({ game: id }, ''); }
-  function home() { S.page = 'home'; S.id = ''; S.game = null; draw(); tick(true); }
-  window.addEventListener('popstate', function () { if (!$('sheet').hidden) sheet(''); if (S.home && S.token) home(); });
+  function run(body, then) { if (S.busy) return; if (S.noplan || !S.found) { S.stopping = false; return popup(); } S.busy = true; draw(); return pc('/app/do', body).then(function (r) { S.busy = false; then && then(r); tick(true); }, function (e) { S.busy = false; if (e.lost) { S.lost = true; S.found = false; } S.stopping = false; toast(e.message); draw(); }); }
+  function open(id) { S.id = id; S.look = 0; S.page = 'game'; S.game = S.found ? null : M.games[id] || null; S.full = {}; S.say = ''; S.pick = ''; S.stopping = false; draw(); tick(true); history.pushState({ game: id }, ''); }
+  function home() { if (S.page === 'login') return; S.page = 'home'; S.id = ''; S.game = null; draw(); tick(true); }
+  window.addEventListener('popstate', function () { if (!$('sheet').hidden) sheet(''); if (S.token) home(); });
 
   var acts = {
-    again: function () { S.page = 'start'; draw(); tick(true); }, out: function () { if (confirm('Sign out on this phone?')) signOut(); }, me: function () { S.page = 'me'; S.id = ''; draw(); history.pushState({ me: 1 }, ''); }, home: function () { history.state ? history.back() : home(); },
-    open: function (d) { open(d.id); }, ais: aiSheet, kind: function (d) { S.kind = d.v; draw(); }, full: function (d) { S.full[d.i] = true; draw(); },
+    again: function () { S.lost = false; S.fails = 0; S.shut = false; sheet(''); draw(); tick(true); }, connect: function () { if (!S.found) popup(); }, shut: function () { S.shut = true; sheet(''); }, install: function () { var a = ask; ask = null; if (a) a.prompt(); draw(); },
+    drop: function (d) { S.wait = S.wait.filter(function (w) { return w.key !== d.k; }); remember(); draw(); }, resend: function (d) { var w = S.wait.find(function (x) { return x.key === d.k; }); if (!w) return; if (!S.found) return popup(); w.err = ''; remember(); draw(); post(); }, out: function () { if (confirm(S.wait.length ? 'Sign out? What waits for your computer is deleted.' : 'Sign out on this phone?')) signOut(); }, me: function () { if (S.page !== 'me') history.pushState({ me: 1 }, ''); S.page = 'me'; S.id = ''; draw(); }, gohome: function () { if (S.page !== 'home') home(); }, tab: function (d) { S.tab = d.v; draw(); }, idea: function (d) { S.draft = d.v; acts.make(); },
+    make: function () { if (S.noplan) return popup(); S.page = 'make'; S.id = ''; history.pushState({ make: 1 }, ''); draw(); if (!S.draft && $('draft')) $('draft').focus(); }, home: function () { history.state ? history.back() : home(); },
+    open: function (d) { open(d.id); }, ais: aiSheet, look1: function (d) { S.look = +d.at === (S.game.looks || []).slice(-1)[0] ? 0 : +d.at; draw(); }, zoom: function () { var i = document.querySelector('.look'); if (i) { $('sheet').innerHTML = '<button class="zoom" data-do="unzoom" aria-label="Close the picture"><img src="' + i.src + '" alt="Your game"></button>'; $('sheet').hidden = false; } }, unzoom: function () { sheet(''); }, kind: function (d) { S.kind = d.v; draw(); }, full: function (d) { S.full[d.i] = true; draw(); },
     pick: function (d) { if (S.page === 'game') { S.pick = d.id; S.game.ai = d.id; } else S.ai = d.id; sheet(''); draw(); },
     look: function (d) { if (d.v) document.documentElement.dataset.look = d.v; else delete document.documentElement.dataset.look; try { d.v ? localStorage.setItem('bs_look', d.v) : localStorage.removeItem('bs_look'); } catch (e) {} draw(); },
-    new: function () { var t = S.draft.trim(); if (t) run({ what: 'new', text: t, ai: S.ai, name: t.replace(/^(an?|the|make( me)?( an?)?|build( me)?( an?)?|i want( an?)?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ').replace(/[.,!?;:]+$/, '').replace(/^./, function (c) { return c.toUpperCase(); }) }, function (r) { S.draft = ''; open(r.game); }); },
-    send: function () { var t = S.say.trim(); if (t) run({ game: S.id, what: S.kind, text: t, ai: S.kind === 'build' ? S.pick : '' }, function () { S.say = ''; if ($('say')) $('say').value = ''; S.pick = ''; }); },
+    new: function () { var t = S.draft.trim(); if (!t) return; if (S.noplan) return popup(); var b = { what: 'new', text: t, ai: S.ai, name: t.replace(/^(an?|the|make( me)?( an?)?|build( me)?( an?)?|i want( an?)?)\s+/i, '').split(/\s+/).slice(0, 4).join(' ').replace(/[.,!?;:]+$/, '').replace(/^./, function (c) { return c.toUpperCase(); }) }; if (!S.found) { S.draft = ''; S.tab = 'games'; home(); return hold(b); } run(b, function (r) { S.draft = ''; open(r.game); }); },
+    send: function () { var t = S.say.trim(); if (!t) return; var b = { game: S.id, what: S.kind, text: t, ai: S.kind === 'build' ? S.pick : '' }, clear = function () { S.say = ''; if ($('say')) $('say').value = ''; S.pick = ''; }; if (S.noplan) return popup(); if (!S.found) { clear(); return hold(b); } run(b, clear); },
     goon: function () { run({ game: S.id, what: 'goon' }); }, stop: function () { S.stopping = true; run({ game: S.id, what: 'stop' }); },
     undo: function () { if (confirm('Take the newest piece out of your game?')) run({ game: S.id, what: 'undo' }); },
   };
-  document.addEventListener('click', function (e) { if (e.target === $('sheet')) return sheet(''); var b = e.target.closest('[data-do]'); if (b && !b.disabled) acts[b.dataset.do](b.dataset); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet(''); });
-  document.addEventListener('input', function (e) { var id = e.target.id; if (id !== 'say' && id !== 'draft') return; S[id] = e.target.value; grow(); var b = document.querySelector(id === 'say' ? '[data-do=send]' : '[data-do=new]'); if (b) b.disabled = !S[id].trim() || S.busy || (id === 'draft' && !S.ai); });
+  document.addEventListener('click', function (e) { if (e.target === $('sheet')) { S.shut = S.shut || !!S.pop; return sheet(''); } var b = e.target.closest('[data-do]'); if (b && !b.disabled) acts[b.dataset.do](b.dataset); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { S.shut = S.shut || !!S.pop; sheet(''); } });
+  document.addEventListener('input', function (e) { var id = e.target.id; if (id !== 'say' && id !== 'draft') return; S[id] = e.target.value; grow(); var b = document.querySelector(id === 'say' ? '[data-do=send]' : '[data-do=new]'); if (b) b.disabled = !S[id].trim() || S.busy || (id === 'draft' && S.found && !S.ai); });
   document.addEventListener('submit', function (e) {
     e.preventDefault(); if (S.busy) return; S.busy = true; S.err = ''; draw();
-    account('POST', '/api/auth/login', { identifier: $('who').value.trim(), password: $('pw').value }).then(function (r) { S.busy = false; S.token = r.token; try { localStorage.setItem('bricksmith_token', r.token); } catch (x) {} S.page = 'start'; draw(); tick(true); }, function (x) { S.busy = false; S.err = x.message; draw(); });
+    account('POST', '/api/auth/login', { identifier: $('who').value.trim(), password: $('pw').value }).then(function (r) { S.busy = false; S.token = r.token; try { localStorage.setItem('bricksmith_token', r.token); } catch (x) {} recall(); S.name = (r.user || {}).username || ''; S.page = 'home'; draw(); tick(true); }, function (x) { S.busy = false; S.err = x.message; draw(); });
   });
-  if (S.token) tick(true); else S.page = 'login';
+  S.home = EMPTY; if (S.token) { recall(); tick(true); } else S.page = 'login';
   draw();
 })();
