@@ -126,6 +126,7 @@
   function signup(payload) {
     var body = Object.assign({}, payload, { deviceId: getOrCreateDeviceId() });
     return apiRequest('POST', '/api/auth/signup', body, { noAuth: true }).then(function (data) {
+      if (window.bsSee) window.bsSee('signup');
       setToken(data.token);
       setCachedUser(data.user);
       notifyAuthChange(data.user);
@@ -229,6 +230,7 @@
     var deal = getDeal();
     if (deal && body.interval === 'month') body.code = deal.code;
     return apiRequest('POST', '/api/create-checkout-session', body).then(function (data) {
+      if (window.bsSee) window.bsSee('checkout', body && body.plan);
       if (!data || !data.url) throw new Error('Could not start Stripe checkout.');
       window.location.href = data.url;
       return data;
