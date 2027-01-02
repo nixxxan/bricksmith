@@ -358,3 +358,17 @@
     v.parentNode.appendChild(play);
   });
 })();
+
+/* The game on the home page plays by itself: small, silent and without buttons. One press gives the whole clip with sound. */
+(function () {
+  var v = document.querySelector('video[data-loop]'); if (!v) return;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, save = navigator.connection && navigator.connection.saveData; if (calm || save) return;
+  var full = v.getAttribute('src'), box = v.parentNode, b = document.createElement('button'), on = true;
+  v.muted = true; v.loop = true; v.controls = false; v.src = v.getAttribute('data-loop');
+  b.type = 'button'; b.className = 'btn clip-sound'; b.textContent = 'Play with sound'; box.appendChild(b);
+  function back() { if (!on) return; on = false; b.remove(); v.loop = false; v.controls = true; v.muted = false; v.src = full; }
+  function whole() { back(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  b.addEventListener('click', whole); v.addEventListener('click', function () { if (on) whole(); });
+  var p = v.play(); if (p && p.catch) p.catch(function () { if (on) { back(); v.load(); } });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { if (!on) return; if (l[0].isIntersecting) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause(); }).observe(v);
+})();

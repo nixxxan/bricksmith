@@ -21,7 +21,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon.png?v=2">
 <link rel="apple-touch-icon" href="/img/icon.png?v=2">
-<link rel="stylesheet" href="style.css?v=b6e42f62">
+<link rel="stylesheet" href="style.css?v=5f80532a">
 <script type="application/ld+json">
 [
   {
@@ -190,11 +190,11 @@
 <main>
   <section class="hero" id="top">
     <h1>Describe a Roblox game. <span class="hl">Watch it get built.</span></h1>
-    <p class="hero-sub">Bricksmith is an app that plans, builds and tests your game right inside Roblox Studio.</p>
-    <div class="hero-go"><a class="btn primary big" href="account.html?mode=signup" id="hero-account-btn">Download free</a><a class="btn big" href="/app">Open the phone app</a></div>
-    <p class="fine">For Windows and Mac. You make a free account first. The phone app comes with the Studio plan.</p>
-    <div class="clip wide game hero-clip" id="real"><video src="img/fight-demo.mp4?v=3" poster="img/fight-poster.jpg?v=3" controls playsinline preload="none" width="1280" height="720" aria-label="A test game: a Roblox-style character with a big scythe fights enemies and a boss, with combos and finishing moves"></video></div>
-    <p class="fine hero-note">Preview of a test game that an AI wrote with Bricksmith’s guides and fighting kit. The light, shadows and sound were added afterwards, so it looks different in Roblox.</p>
+    <p class="hero-sub">Bricksmith is an app that plans, builds and tests your game right inside Roblox Studio. No coding needed.</p>
+    <div class="hero-go"><a class="btn primary big" href="account.html?mode=signup" id="hero-account-btn">Download free</a><a class="btn big" href="demo.html">Try the demo</a></div>
+    <p class="fine">The demo opens in your browser, without an account. The app is for Windows and Mac. Already have it? <a class="more" href="/app">Open the phone app</a></p>
+    <div class="clip wide game hero-clip" id="real"><video src="img/fight-demo.mp4?v=3" poster="img/fight-poster.jpg?v=3" data-loop="img/fight-loop.mp4?v=1" controls playsinline preload="none" width="1280" height="720" aria-label="A test game: a Roblox-style character with a big scythe fights enemies and a boss, with combos and finishing moves"></video></div>
+    <p class="fine hero-note">A test game that an AI wrote with Bricksmith’s guides and fighting kit. We added the light, shadows and sound afterwards, so it looks different in Roblox.</p>
   </section>
 
   <section class="sec" id="how-it-works">
@@ -204,6 +204,27 @@
       <li><h3>2. Check the plan</h3><p>You see the whole plan first. Nothing is built until you say yes.</p></li>
       <li><h3>3. Watch it build</h3><p>Scripts, menus and maps appear in Roblox Studio. Ask for changes any time.</p></li>
     </ol>
+  </section>
+
+  <section class="sec" id="plans">
+    <h2>Two ways to start</h2>
+    <div class="plans two">
+      <article class="plan">
+        <h3>Use your own AI</h3>
+        <div class="price"><span class="amt">$0</span><span class="per">no end date</span></div>
+        <p class="who">For people who already have an AI, like Claude, ChatGPT or Gemini.</p>
+        <ul class="checks"><li>1 game</li><li>You connect your AI in the settings</li><li>Your AI’s own limits count</li></ul>
+        <a class="btn wide" href="account.html?mode=signup">Start free</a>
+      </article>
+      <article class="plan featured">
+        <h3>AI included</h3>
+        <div class="price"><span class="amt">$4.99</span><span class="per">/ month, Starter</span></div>
+        <p class="who">Nothing to connect. Sign in and say what you want to build.</p>
+        <ul class="checks"><li>2 games</li><li>Bricksmith AI, filled up again every month</li><li>No API key and no other subscription</li><li>Cancel any time</li></ul>
+        <a class="btn primary wide" href="pricing.html">See the plans</a>
+      </article>
+    </div>
+    <p class="also">Want more than 2 games, and an AI that plays your game and fixes the bugs? <a class="more" href="pricing.html">Creator is $9.99 a month</a></p>
   </section>
 
   <section class="sec" id="create">
@@ -229,9 +250,10 @@
   <section class="sec" id="questions">
     <h2>Questions</h2>
     <div class="faq">
-      <details><summary>Is it really free?</summary><p>Yes. The Free plan has no end date and covers 1 game. You use your own AI with it: a free AI on your computer, an API key, or a Claude, ChatGPT or Google subscription you already pay for. Plans with AI included start at $4.99 a month.</p></details>
+      <details><summary>Is it really free?</summary><p>Yes, if you have your own AI. The Free plan has no end date and covers 1 game. You connect a Claude, ChatGPT or Google subscription you already pay for, an API key, or a free AI on your computer. If you don’t want to set anything up, Starter has the AI included for $4.99 a month.</p></details>
       <details><summary>Do I need to know how to code?</summary><p>No. You describe what you want in normal words. If you do know Luau, you can read and change every script.</p></details>
       <details><summary>What do I need?</summary><p>A Windows 10 or 11 PC or a Mac, with Roblox Studio on it.</p></details>
+      <details><summary>What do I get for $4.99?</summary><p>Starter: Bricksmith AI is included, so you don’t need an API key or another subscription. It covers 2 games and fills up again every month. Creator ($9.99) has no limit on games and an AI that plays your game and fixes bugs. The phone app that works from anywhere is in Studio.</p></details>
       <details><summary>Do I own the games I make?</summary><p>Yes. The games, scripts and models are yours. They stay on your computer, and you can publish them and earn from them on Roblox.</p></details>
       <details><summary>Can it break my published games?</summary><p>A new project always gets its own place file. Bricksmith only works in an existing game if you import that game yourself.</p></details>
     </div>
@@ -269,7 +291,7 @@
 
 <script src="config.js?v=5"></script>
 <script src="auth.js?v=13"></script>
-<script src="main.js?v=19"></script>
+<script src="main.js?v=20"></script>
 <script src="see.js?v=1" defer></script>
 </body>
 </html>
