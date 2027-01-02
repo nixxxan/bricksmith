@@ -1,0 +1,47 @@
+# Bricksmith
+
+> Bricksmith is a desktop app for Windows and Mac that plans, builds and tests Roblox games inside Roblox Studio with AI. You describe a game in normal words, check the plan, and watch scripts, maps and menus appear in Studio. The Free plan has no end date.
+
+Bricksmith is an independent tool. It is not made by, or affiliated with, Roblox Corporation.
+
+## What it does today
+
+- Builds whole Roblox games, or one piece at a time, from a description in normal words
+- Makes game menus, icons, thumbnails and 3D models (Blender is optional)
+- Kits for any part of a game: pets, shops, cars, fighting, or your own idea
+- Plays your game and fixes bugs (Creator plan and up)
+- Story Shorts and ads for your game (Pro and Studio)
+- Works with Bricksmith AI (included in paid plans) or your own Claude, ChatGPT, Google Gemini, OpenRouter, Ollama or LM Studio
+
+## Coming soon (being tested, not in the download yet)
+
+- Start from a game you like: paste a link from Steam, the App Store, Google Play or Roblox. The AI learns how the game plays and invents a new, original game with the same kind of fun
+- 2D games too: from the side, from above, or with a tilted camera over a 3D world
+- Make parts yourself: choose AI or yourself for code, map, 3D things, screens, animations, effects and sounds, share the work with a friend, or use no AI at all
+- Build with your computer off: connect a Roblox game to the phone app and ask for changes from anywhere
+
+## Prices (US dollars per month, cancel any time)
+
+- Free: $0, 1 game, you use your own AI
+- Starter: $4.99, 2 games, Bricksmith AI included
+- Creator: $9.99, games without limit, 2.25 times the AI of Starter, playtesting
+- Pro: $14.99, 3.5 times the AI of Starter, Shorts Studio, ads, icons, thumbnails, Launch Kit
+- Studio: $29.99, 7.5 times the AI of Starter, up to 3 computers, phone app anywhere
+
+## Questions people ask
+
+- Do I need to code? No. If you know Luau, you can read and change every script.
+- Who owns the games? You do. They stay on your computer, and you can publish them and earn from them on Roblox.
+- What do I need? A Windows 10 or 11 PC or a Mac, with Roblox Studio on it.
+- Can it break my published games? A new project gets its own place file. It only works in an existing game if you import that game yourself.
+
+## Pages
+
+- [Home](https://bricksmith.dev/)
+- [Features](https://bricksmith.dev/features)
+- [Pricing and download](https://bricksmith.dev/pricing)
+- [Demo to click through](https://bricksmith.dev/demo)
+- [Privacy](https://bricksmith.dev/privacy)
+- [Terms](https://bricksmith.dev/terms)
+
+Contact: support@bricksmith.dev
