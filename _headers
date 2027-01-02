@@ -15,8 +15,8 @@
 
 /app
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://bricksmith-accounts.riftbound-town-server.workers.dev https://*.trycloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://bricksmith-accounts.riftbound-town-server.workers.dev https://bricksmith-cloud.riftbound-town-server.workers.dev https://*.trycloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
 
 /app.html
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://bricksmith-accounts.riftbound-town-server.workers.dev https://*.trycloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://bricksmith-accounts.riftbound-town-server.workers.dev https://bricksmith-cloud.riftbound-town-server.workers.dev https://*.trycloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
