@@ -165,7 +165,7 @@
   var ask = null, alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (S.page === 'me') draw(); });
   function install() { return alone ? '' : '<h2 class="sec" style="margin-bottom:8px">On your home screen</h2>' + (ask ? '<button class="quiet" style="width:100%" data-do="install">Add Bricksmith</button>' : '<p class="soft">' + (/iPhone|iPad/.test(navigator.userAgent) ? 'In Safari press Share, then <b>Add to Home Screen</b>.' : 'In your browser\'s menu choose <b>Add to Home screen</b>.') + '</p>'); }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-sw.js', { scope: '/app', updateViaCache: 'none' }).catch(function () {});
 
   function bottom() {
     var g = allGames().find(function (x) { return x.busy; }), t = function (d, i, n) { return '<button data-do="' + d + '" class="' + (S.page === (d === 'gohome' ? 'home' : d) ? 'on' : '') + '">' + icon(i) + n + '</button>'; };
